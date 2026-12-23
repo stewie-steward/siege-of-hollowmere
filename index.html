@@ -6,7 +6,7 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0c0a09">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya+Sans:wght@500;700;800&family=Shippori+Mincho+B1:wght@700;800&display=swap">
 <style>
 /* Layout: phone-shaped column: painted board (header and hint float on it), action bar, fanned hand. One torch-lit look by choice. */
 :root{--bg:#0c0a09;--ink:#f3e7cc;--mute:#bcab89;--gold:#f0b94d;--gold-d:#8a5c18;--iron:#4a4038;--blood:#c2432d;--steel:#7fb6e8;--parch:#e2cfa2;--dark:#24170a;
@@ -60,13 +60,46 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #over #or{font-size:14px;color:var(--mute)}
 #go{font:800 24px/1 var(--display);color:var(--dark);background:linear-gradient(#ffdc85,#d8952b);border:1px solid #fff0b8;padding:14px 34px;margin-top:6px;box-shadow:inset 0 -4px 0 var(--gold-d),0 4px 20px #f0a02055}
 #go:disabled{filter:grayscale(1) brightness(.6)}
-@media (prefers-reduced-motion:reduce){#banner.go{animation-duration:.8s}}
+#styles{display:flex;align-items:center;gap:0;margin-top:2px}
+#styles span{font-weight:700;font-size:14px;color:var(--mute);margin-right:10px}
+#styles button{border-radius:0;min-height:40px;min-width:96px;box-shadow:none;color:var(--mute)}
+#styles button:first-of-type{border-radius:8px 0 0 8px}
+#styles button:last-of-type{border-radius:0 8px 8px 0;border-left:0}
+#styles button[aria-pressed=true]{background:linear-gradient(#ffdc85,#d8952b);color:var(--dark);font-weight:800}
+#petals{display:none}
+/* samurai: black lacquer, vermilion and gold */
+body[data-art=samurai]{--bg:#0b0710;--ink:#fbeee6;--mute:#d3b3b8;--gold:#ffcf6e;--gold-d:#7a1018;--dark:#22070a;--display:'Shippori Mincho B1',Georgia,serif;--num:'Shippori Mincho B1',Georgia,serif}
+body[data-art=samurai] h1{font-size:19px;line-height:1.15}
+body[data-art=samurai] button{background:linear-gradient(#38161c,#140709);border-color:#b98a46}
+body[data-art=samurai] #dock{background-image:url(img/samurai/wood.webp);border-top-color:#c99a48;box-shadow:0 -2px 0 #7a1018,0 -10px 24px #000a,inset 0 2px 0 #ffd98a44}
+body[data-art=samurai] #end{font-size:18px}
+body[data-art=samurai] #go{font-size:21px}
+body[data-art=samurai] #end,body[data-art=samurai] #go,body[data-art=samurai] #styles button[aria-pressed=true]{font-family:var(--display);font-weight:800;color:#ffeab5;background:linear-gradient(#d0343c,#8c1520);border-color:#ffd27a;box-shadow:inset 0 -3px 0 #520a10,0 3px 14px #e8303a66;text-shadow:0 1px 3px #000}
+body[data-art=samurai] #mana{font-family:var(--num)}
+body[data-art=samurai] .card{background:linear-gradient(150deg,#ffe3a0,#8a5a1c 28%,#e0b062 58%,#5c3410)}
+body[data-art=samurai] .card.b{background:linear-gradient(150deg,#ffb4a0,#8a1a20 30%,#e0705a 62%,#4a0a10)}
+body[data-art=samurai] .card.s{background:linear-gradient(150deg,#b9c2ff,#2b347c 30%,#8590d8 62%,#141a48)}
+body[data-art=samurai] .card.sel{box-shadow:0 0 0 2px #fff,0 0 20px #ff6a7a,0 8px 16px #000}
+body[data-art=samurai] .card strong{font-family:var(--num);font-size:calc(var(--cw2)*.118);line-height:1.45;background:linear-gradient(#f8eeda,#dcc294)}
+body[data-art=samurai] .card span{background:radial-gradient(#33141a,#12060a)}
+body[data-art=samurai] .card i{font-family:var(--num);font-size:calc(var(--cw2)*.165)}
+body[data-art=samurai] #over{background:#07050c url(img/samurai/title.webp) center top/100% auto no-repeat}
+body[data-art=samurai] #over::before{background:linear-gradient(#000a,#0000 20% 62%,#07050cd9 71%,#07050c 76%)}
+body[data-art=samurai] #over.dim{background-size:cover}
+body[data-art=samurai] #over.dim::before{background:linear-gradient(#07050c99,#07050ccc)}
+body[data-art=samurai] #over h2{font-size:46px;color:#fff3e4;text-shadow:0 3px 0 #7a1018,0 0 24px #000,0 0 8px #000}
+body[data-art=samurai] #banner{font-size:40px;color:#fff3e4;text-shadow:0 3px 0 #7a1018,0 0 14px #000;background:linear-gradient(90deg,#0000,#8c1520e6 24% 76%,#0000);border-block:2px solid #ffd27a88}
+body[data-art=samurai] #banner.foe{color:#d8ffee;background:linear-gradient(90deg,#0000,#0d3a2ee6 24% 76%,#0000)}
+body[data-art=samurai] #petals{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#petals i{position:absolute;top:-20px;left:calc(var(--x)*1%);width:var(--s);height:calc(var(--s)*.7);background:linear-gradient(120deg,#ffd6e4,#ff8fb5);border-radius:100% 0 100% 0;opacity:.85;animation:fall var(--d) linear var(--w) infinite}
+@keyframes fall{to{transform:translate(60px,105vh) rotate(560deg)}}
+@media (prefers-reduced-motion:reduce){#petals{display:none!important}#banner.go{animation-duration:.8s}}
 </style>
 <div id="app">
 <div id="stage"><canvas id="cv" role="img" aria-label="Battlefield"></canvas>
-<header><div><h1>Siege of Hollowmere</h1><small id="status"></small></div><div class="hb"><button id="snd">Sound on</button><button id="menu">Rules</button></div></header>
+<header><div><h1>Siege of Hollowmere</h1><small id="status"></small></div><div class="hb"><button id="snd">Sound on</button><button id="menu">Menu</button></div></header>
 <div id="hint" role="status"></div><div id="banner" aria-hidden="true"></div></div>
 <div id="dock"><div id="bar"><div id="mana"></div><button id="end">End turn</button></div><div id="hand"></div></div>
-<div id="over"><h2 id="ot">Siege of Hollowmere</h2><p id="op">The dead of the Gravewood march on your keep. Bring their barrow down before your walls fall.</p><p id="or">Play a card on a glowing place. Tap a soldier, then its target.</p><button id="go" disabled>Raising the castle…</button></div>
+<div id="over"><h2 id="ot">Siege of Hollowmere</h2><p id="op">The dead of the Gravewood march on your keep. Bring their barrow down before your walls fall.</p><p id="or">Play a card on a glowing place. Tap a soldier, then its target.</p><div id="styles" role="group" aria-label="Art style"><span>Art style</span><button data-art="medieval">Medieval</button><button data-art="samurai">Samurai</button></div><button id="go" disabled>Raising the castle…</button><div id="petals" aria-hidden="true"><i style="--x:11;--d:7s;--w:-0s;--s:7px"></i><i style="--x:48;--d:12s;--w:-7s;--s:12px"></i><i style="--x:85;--d:9s;--w:-3s;--s:10px"></i><i style="--x:22;--d:14s;--w:-10s;--s:8px"></i><i style="--x:59;--d:11s;--w:-6s;--s:13px"></i><i style="--x:96;--d:8s;--w:-2s;--s:11px"></i><i style="--x:33;--d:13s;--w:-9s;--s:9px"></i><i style="--x:70;--d:10s;--w:-5s;--s:7px"></i><i style="--x:7;--d:7s;--w:-1s;--s:12px"></i><i style="--x:44;--d:12s;--w:-8s;--s:10px"></i><i style="--x:81;--d:9s;--w:-4s;--s:8px"></i><i style="--x:18;--d:14s;--w:-0s;--s:13px"></i><i style="--x:55;--d:11s;--w:-7s;--s:11px"></i><i style="--x:92;--d:8s;--w:-3s;--s:9px"></i><i style="--x:29;--d:13s;--w:-10s;--s:7px"></i><i style="--x:66;--d:10s;--w:-6s;--s:12px"></i></div></div>
 </div>
 <script src="game.js"></script>
