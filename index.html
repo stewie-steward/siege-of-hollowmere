@@ -6,9 +6,9 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0c0a09">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya+Sans:wght@500;700;800&family=Shippori+Mincho+B1:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya+Sans:wght@500;700;800&family=Shippori+Mincho+B1:wght@700;800&family=Chakra+Petch:wght@500;700&display=swap">
 <style>
-/* Layout: phone-shaped column: painted board (header and hint float on it), action bar, fanned hand. One torch-lit look by choice. */
+/* Layout: phone-shaped column: painted board (header and hint float on it), action bar, fanned hand. Three art styles: medieval (default), samurai, future samurai (body[data-art]). */
 :root{--bg:#0c0a09;--ink:#f3e7cc;--mute:#bcab89;--gold:#f0b94d;--gold-d:#8a5c18;--iron:#4a4038;--blood:#c2432d;--steel:#7fb6e8;--parch:#e2cfa2;--dark:#24170a;
 --display:'Grenze Gotisch',Georgia,serif;--body:'Alegreya Sans',system-ui,sans-serif;color-scheme:dark}
 html,body{height:100%}
@@ -60,11 +60,12 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #over #or{font-size:14px;color:var(--mute)}
 #go{font:800 24px/1 var(--display);color:var(--dark);background:linear-gradient(#ffdc85,#d8952b);border:1px solid #fff0b8;padding:14px 34px;margin-top:6px;box-shadow:inset 0 -4px 0 var(--gold-d),0 4px 20px #f0a02055}
 #go:disabled{filter:grayscale(1) brightness(.6)}
-#styles{display:flex;align-items:center;gap:0;margin-top:2px}
-#styles span{font-weight:700;font-size:14px;color:var(--mute);margin-right:10px}
-#styles button{border-radius:0;min-height:40px;min-width:96px;box-shadow:none;color:var(--mute)}
+#styles{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin-top:2px}
+#styles span{flex:0 0 100%;font-weight:700;font-size:13px;color:var(--mute);margin-bottom:5px}
+#styles button{border-radius:0;min-height:40px;min-width:82px;padding:7px 12px;box-shadow:none;color:var(--mute)}
+#styles button+button{border-left:0}
 #styles button:first-of-type{border-radius:8px 0 0 8px}
-#styles button:last-of-type{border-radius:0 8px 8px 0;border-left:0}
+#styles button:last-of-type{border-radius:0 8px 8px 0}
 #styles button[aria-pressed=true]{background:linear-gradient(#ffdc85,#d8952b);color:var(--dark);font-weight:800}
 #petals{display:none}
 /* samurai: black lacquer, vermilion and gold */
@@ -93,6 +94,39 @@ body[data-art=samurai] #banner.foe{color:#d8ffee;background:linear-gradient(90de
 body[data-art=samurai] #petals{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #petals i{position:absolute;top:-20px;left:calc(var(--x)*1%);width:var(--s);height:calc(var(--s)*.7);background:linear-gradient(120deg,#ffd6e4,#ff8fb5);border-radius:100% 0 100% 0;opacity:.85;animation:fall var(--d) linear var(--w) infinite}
 @keyframes fall{to{transform:translate(60px,105vh) rotate(560deg)}}
+/* future samurai: the family's "Plasma Katana" look: deep teal glass, cyan light, chamfered corners */
+body[data-art=future]{--bg:#020c10;--ink:#e6fffd;--mute:#7fb8bd;--dark:#021015;--display:'Chakra Petch',system-ui,sans-serif;--body:'Chakra Petch',system-ui,sans-serif}
+body[data-art=future] h1{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#e6fffd;text-shadow:0 0 10px #2fd0e0aa,0 2px 4px #000}
+body[data-art=future] button{text-transform:uppercase;letter-spacing:.05em;font-size:13px;border:1.5px solid #2fd0e0;border-radius:0;background:linear-gradient(#ffffff2b,#ffffff0a),#06222a;box-shadow:inset 0 0 12px #2fd0e044;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+body[data-art=future] .hb button,body[data-art=future] #styles button{white-space:nowrap;padding:7px 10px}
+body[data-art=future] .card{text-transform:none;letter-spacing:0}
+body[data-art=future] #styles button{border-radius:0;border-left:1.5px solid #2fd0e0;margin:0 2px}
+body[data-art=future] #dock{background:#020c10 url(img/future/wood.webp) center/cover;border-top:2px solid #2fd0e0;box-shadow:0 -1px 0 #000,0 -6px 22px #2fd0e055,inset 0 2px 0 #5ff3ff44}
+body[data-art=future] #end,body[data-art=future] #go,body[data-art=future] #styles button[aria-pressed=true]{font-family:var(--display);font-weight:700;color:#021015;background:linear-gradient(#e6fffd,#5ff3ff 45%,#1aa9b8);border-color:#e6fffd;box-shadow:inset 0 -3px 0 #0c6a76,0 0 18px #5ff3ff88;text-shadow:none}
+body[data-art=future] #end{font-size:17px;letter-spacing:.08em}
+body[data-art=future] #go{font-size:19px;letter-spacing:.08em;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+body[data-art=future] #end:disabled{filter:grayscale(.9) brightness(.5)}
+body[data-art=future] #mana{font-family:var(--display);font-weight:700}
+body[data-art=future] .card{border-radius:3px;background:linear-gradient(150deg,#e6fffd,#2fd0e0 26%,#0c3a44 58%,#5ff3ff)}
+body[data-art=future] .card.b{background:linear-gradient(150deg,#d9fff0,#38c99a 28%,#0b3a30 60%,#7dffcf)}
+body[data-art=future] .card.s{background:linear-gradient(150deg,#ffe0f4,#d05ac0 28%,#3a0d40 60%,#ff8ae6)}
+body[data-art=future] .card .in{border-radius:1px;background:#020c10}
+body[data-art=future] .card .art{box-shadow:inset 0 -10px 14px #020c10cc}
+body[data-art=future] .card strong{font:700 calc(var(--cw2)*.106)/1.6 var(--display);letter-spacing:0;background:linear-gradient(#0d3c47,#06222a);color:#e6fffd;border-block:1px solid #2fd0e0}
+body[data-art=future] .card span{background:radial-gradient(#0d2f38,#020c10);font-family:var(--body);font-weight:500;font-size:calc(var(--cw2)*.1)}
+body[data-art=future] .card i{font-family:var(--display);font-weight:700;font-size:calc(var(--cw2)*.16)}
+body[data-art=future] .card .at{background:radial-gradient(circle at 35% 30%,#e6fffd,#2fd0e0 55%,#06303a);border-color:#e6fffd}
+body[data-art=future] .card.sel{transform:translateY(-12px) scale(1.08);box-shadow:0 0 0 2px #e6fffd,0 0 20px #5ff3ff,0 8px 16px #000}
+body[data-art=future] #over{background:#020c10 url(img/future/title.webp) center top/100% auto no-repeat}
+body[data-art=future] #over::before{background:linear-gradient(#020c10aa,#0000 20% 60%,#020c10d9 70%,#020c10 76%)}
+body[data-art=future] #over.dim{background-size:cover}
+body[data-art=future] #over.dim::before{background:linear-gradient(#020c1099,#020c10cc)}
+body[data-art=future] #over h2{font-size:40px;letter-spacing:.06em;text-transform:uppercase;color:#e6fffd;text-shadow:0 0 18px #2fd0e0,0 3px 0 #0c3a44,0 0 30px #000}
+body[data-art=future] #banner{font-size:34px;letter-spacing:.1em;text-transform:uppercase;color:#e6fffd;text-shadow:0 0 14px #5ff3ff,0 2px 0 #0c3a44;background:linear-gradient(90deg,#0000,#06222ae6 24% 76%,#0000);border-block:1.5px solid #5ff3ff99}
+body[data-art=future] #banner.foe{color:#ffe0e4;text-shadow:0 0 14px #ff3348,0 2px 0 #3a0610;background:linear-gradient(90deg,#0000,#3a0610e6 24% 76%,#0000);border-color:#ff5a6a99}
+body[data-art=future] #petals{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+body[data-art=future] #petals i{width:1.5px;height:calc(var(--s)*4);border-radius:0;background:linear-gradient(#bff6ff00,#bff6ffaa);opacity:.5;animation:rain calc(var(--d)/9) linear var(--w) infinite}
+@keyframes rain{to{transform:translate(18vh,105vh)}}
 @media (prefers-reduced-motion:reduce){#petals{display:none!important}#banner.go{animation-duration:.8s}}
 </style>
 <div id="app">
@@ -100,6 +134,6 @@ body[data-art=samurai] #petals{display:block;position:absolute;inset:0;overflow:
 <header><div><h1>Siege of Hollowmere</h1><small id="status"></small></div><div class="hb"><button id="snd">Sound on</button><button id="menu">Menu</button></div></header>
 <div id="hint" role="status"></div><div id="banner" aria-hidden="true"></div></div>
 <div id="dock"><div id="bar"><div id="mana"></div><button id="end">End turn</button></div><div id="hand"></div></div>
-<div id="over"><h2 id="ot">Siege of Hollowmere</h2><p id="op">The dead of the Gravewood march on your keep. Bring their barrow down before your walls fall.</p><p id="or">Play a card on a glowing place. Tap a soldier, then its target.</p><div id="styles" role="group" aria-label="Art style"><span>Art style</span><button data-art="medieval">Medieval</button><button data-art="samurai">Samurai</button></div><button id="go" disabled>Raising the castle…</button><div id="petals" aria-hidden="true"><i style="--x:11;--d:7s;--w:-0s;--s:7px"></i><i style="--x:48;--d:12s;--w:-7s;--s:12px"></i><i style="--x:85;--d:9s;--w:-3s;--s:10px"></i><i style="--x:22;--d:14s;--w:-10s;--s:8px"></i><i style="--x:59;--d:11s;--w:-6s;--s:13px"></i><i style="--x:96;--d:8s;--w:-2s;--s:11px"></i><i style="--x:33;--d:13s;--w:-9s;--s:9px"></i><i style="--x:70;--d:10s;--w:-5s;--s:7px"></i><i style="--x:7;--d:7s;--w:-1s;--s:12px"></i><i style="--x:44;--d:12s;--w:-8s;--s:10px"></i><i style="--x:81;--d:9s;--w:-4s;--s:8px"></i><i style="--x:18;--d:14s;--w:-0s;--s:13px"></i><i style="--x:55;--d:11s;--w:-7s;--s:11px"></i><i style="--x:92;--d:8s;--w:-3s;--s:9px"></i><i style="--x:29;--d:13s;--w:-10s;--s:7px"></i><i style="--x:66;--d:10s;--w:-6s;--s:12px"></i></div></div>
+<div id="over"><h2 id="ot">Siege of Hollowmere</h2><p id="op">The dead of the Gravewood march on your keep. Bring their barrow down before your walls fall.</p><p id="or">Play a card on a glowing place. Tap a soldier, then its target.</p><div id="styles" role="group" aria-label="Art style"><span>Art style</span><button data-art="medieval">Medieval</button><button data-art="samurai">Samurai</button><button data-art="future">Future samurai</button></div><button id="go" disabled>Raising the castle…</button><div id="petals" aria-hidden="true"><i style="--x:11;--d:7s;--w:-0s;--s:7px"></i><i style="--x:48;--d:12s;--w:-7s;--s:12px"></i><i style="--x:85;--d:9s;--w:-3s;--s:10px"></i><i style="--x:22;--d:14s;--w:-10s;--s:8px"></i><i style="--x:59;--d:11s;--w:-6s;--s:13px"></i><i style="--x:96;--d:8s;--w:-2s;--s:11px"></i><i style="--x:33;--d:13s;--w:-9s;--s:9px"></i><i style="--x:70;--d:10s;--w:-5s;--s:7px"></i><i style="--x:7;--d:7s;--w:-1s;--s:12px"></i><i style="--x:44;--d:12s;--w:-8s;--s:10px"></i><i style="--x:81;--d:9s;--w:-4s;--s:8px"></i><i style="--x:18;--d:14s;--w:-0s;--s:13px"></i><i style="--x:55;--d:11s;--w:-7s;--s:11px"></i><i style="--x:92;--d:8s;--w:-3s;--s:9px"></i><i style="--x:29;--d:13s;--w:-10s;--s:7px"></i><i style="--x:66;--d:10s;--w:-6s;--s:12px"></i></div></div>
 </div>
 <script src="game.js"></script>
