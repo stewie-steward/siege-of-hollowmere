@@ -54,7 +54,7 @@ const THEMES={
   slash:'plasma',shots:'laser',rockArc:60,ambient:'rain',sfx:{card:'blip',summon:'warp',horn:'synth',arrow:'laser',hit:'zap',groan:'drone',die:'glitch',boom:'rail',magic:'chime'},
   feet:{u:[10,8],b:34,k:[62,58]},cast:.55,see:true}};
 const stored=()=>{try{return localStorage.getItem('hollowmere-art');}catch{return null;}};
-let ART=new URLSearchParams(location.search).get('art')||stored()||'medieval';if(!THEMES[ART])ART='medieval';
+let ART=new URLSearchParams(location.search).get('art')||stored()||'future';if(!THEMES[ART])ART='future';
 let T=THEMES[ART];
 function skin(){T=THEMES[ART];for(const k in C){C[k][0]=T.names[k]||BASE[k][0];}document.body.dataset.art=ART;
   $('op').textContent=T.intro;for(const b of document.querySelectorAll('#styles button'))b.setAttribute('aria-pressed',b.dataset.art===ART);}

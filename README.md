@@ -4,11 +4,11 @@ A medieval card battle for the browser, built for phones. The dead of the Gravew
 
 **Play:** https://stewie-steward.github.io/siege-of-hollowmere/
 
-## Art styles
-Three styles with the same rules, picked on the title screen or through the Menu button during a game:
-- **Medieval** (default): a torch-lit keep against the dead of the Gravewood.
+## Themes
+Three themes with the same rules, picked on the title screen or through the Menu button during a game:
+- **Future samurai** (default): a neon citadel in the rain against the war machines of a dead city, with plasma blades, laser rain and a railgun.
 - **Samurai**: a moonlit Japanese castle garden against oni and vengeful spirits (Knight becomes Samurai, Grave Troll becomes Oni).
-- **Future samurai**: a neon citadel in the rain against the war machines of a dead city, with plasma blades, laser rain and a railgun.
+- **Medieval**: a torch-lit keep against the dead of the Gravewood.
 
 Pictures, names, colours, effects and sounds change with the style. A link ending in `?art=samurai` or `?art=future` opens straight in that style.
 
