@@ -5,13 +5,14 @@ const wait=ms=>FAST?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const tween=(ms,fn)=>{if(FAST){fn(1);return Promise.resolve();}return new Promise(res=>{const t0=performance.now();(function f(){const t=Math.min(1,(performance.now()-t0)/ms);fn(t);t<1?setTimeout(f,16):res();})();});};
 const rand=(a,b)=>a+Math.random()*(b-a), TAU=Math.PI*2;
 
-/* ---------- cards ---------- */
-const C={ // name, type u=soldier b=building s=spell, cost, attack, health, text, keyword
- farm:['Farm','b',2,0,5,'+1 gold every turn'],smithy:['Smithy','b',3,0,6,'New soldiers get +1 attack'],chapel:['Chapel','b',3,0,5,'Heals your keep 2 each turn'],watchtower:['Watchtower','b',4,0,6,'Shoots a foe for 1 each turn'],
- militia:['Militia','u',1,1,3,'Shield','guard'],archer:['Longbow','u',2,2,2,'Takes no return blow','ranged'],knight:['Knight','u',3,3,4,'Shield','guard'],ram:['Ram','u',4,2,6,'Triple damage to buildings','siege'],paladin:['Paladin','u',6,5,6,'Shield. Heals keep 4','guard'],
- volley:['Arrow Storm','s',3,0,0,'1 damage to all foes'],blessing:['Blessing','s',2,0,0,'A soldier gets +2/+2'],boulder:['Trebuchet','s',4,0,0,'5 damage to one foe'],
- skeleton:['Skeleton','u',1,1,2,''],ghoul:['Ghoul','u',2,2,3,''],wraith:['Wraith','u',3,3,2,'Takes no return blow','ranged'],bonelord:['Bone Lord','u',4,3,5,'Shield','guard'],troll:['Grave Troll','u',6,5,7,'Shield','guard'],crypt:['Crypt','b',2,0,5,'The dead gather faster']};
-const deck=()=>{const d=['farm','farm','smithy','chapel','watchtower','militia','militia','militia','archer','archer','archer','knight','knight','knight','ram','ram','paladin','volley','blessing','blessing','boulder'];for(let i=d.length;i;){const j=Math.random()*i--|0;[d[i],d[j]]=[d[j],d[i]];}return d;};
+/* ---------- cards: numbers come from the rules (sim.js), words live here ---------- */
+const TEXT={ // name, words on the card, sentence for the chosen card (where the card says less)
+ farm:['Farm','+1 gold every turn'],smithy:['Smithy','New soldiers +1 attack'],chapel:['Chapel','Heals your keep 2 a turn'],watchtower:['Watchtower','Hits a foe for 1 a turn'],
+ militia:['Militia','Shield','foes must strike this one first'],archer:['Longbow','Takes no return blow'],knight:['Knight','Shield','foes must strike this one first'],ram:['Ram','Triple damage to buildings'],paladin:['Paladin','Shield. Heals keep 4','foes must strike this one first, and your keep heals 4'],
+ volley:['Arrow Storm','1 damage to all foes'],blessing:['Blessing','A soldier gets +2/+2'],boulder:['Trebuchet','5 damage to one foe'],
+ skeleton:['Skeleton',''],ghoul:['Ghoul',''],wraith:['Wraith','Takes no return blow'],bonelord:['Bone Lord','Shield','you must strike this one first'],troll:['Grave Troll','Shield','you must strike this one first'],crypt:['Crypt','The dead gather faster']};
+const C=Object.fromEntries(Object.entries(TEXT).map(([k,t])=>{const[type,cost,atk,hp,kw]=Sim.CARDS[k];return[k,[t[0],type,cost,atk,hp,t[1],kw]];}));
+const says=id=>TEXT[id][2]||C[id][5].toLowerCase();
 
 /* ---------- board geometry, in painted-board pixels ---------- */
 const BW=832,BH=1216;
@@ -26,7 +27,7 @@ const FIRE=['#ffd35a','#ff9a2a','#ff5a14','#fff1c0'], DUST=['#8d7f6c','#a2947d',
    (unit [player,foe], building, keep [player,foe]); cast: alpha of the long shadow; slash/shots/sfx/ambient pick the look of effects and sounds. */
 const DEF={dir:'',names:{},flame:['#ff9a2a','#ffd890'],foe:'#3dff8a',foeRing:'#6dff9a',foeLine:'#62c98a',foeBar:'#2c7a4a',foeParts:BONE,orb:'#6dffc0',fire:FIRE,holy:HOLY,
   water:'#9fc8e8',foeGlow:.16,lamp:'fire',place:['#ffd35a','#fff3c0'],mote:['#ffd070','#5aff9a'],numK:1.55,plaqueF:40,slash:'arc',shots:'wood',rockArc:260,sfx:{},ambient:null,feet:null,cast:0,see:false,scale:{},
-  foeTurn:'The dead stir',fallen:'The keep has fallen',keepHint:'Your keep. If it falls, you lose.',volleyHow:'Tap any foe to loose the arrows.'};
+  foeTurn:'The dead stir',wait:'The dead are moving. Your turn comes next.',fallen:'The keep has fallen',keepHint:'Your keep. If it falls, you lose.',volleyHow:'Tap any foe to loose the arrows.'};
 const THEMES={
  medieval:{...DEF,label:'Medieval',font:"'Grenze Gotisch',Georgia,serif",num:"'Grenze Gotisch',Georgia,serif",
   intro:'The dead of the Gravewood march on your keep. Bring their barrow down before your walls fall.',rules:'Bring the barrow down before your keep falls.',
@@ -47,14 +48,14 @@ const THEMES={
    volley:'Laser Rain',blessing:'Overcharge',boulder:'Railgun',skeleton:'Scrap Ashigaru',ghoul:'Rust Gaki',wraith:'Glitch Onryo',bonelord:'Black Ronin',troll:'Oni Mech',crypt:'Dead Shrine'},
   intro:'The war machines of the dead city march on your citadel. Shut their black reactor down before your walls fall.',rules:'Shut the black reactor down before your citadel falls.',
   stir:'The dead city wakes…',barrow:'The black reactor. Shut it down to win.',won:t=>`The black reactor went dark on turn ${t}. Hollowmere holds.`,lost:t=>`The machines overran Hollowmere on turn ${t}.`,
-  foeTurn:'The machines wake',fallen:'The citadel has fallen',keepHint:'Your citadel. If it falls, you lose.',volleyHow:'Tap any foe to fire the lasers.',
+  foeTurn:'The machines wake',wait:'The machines are moving. Your turn comes next.',fallen:'The citadel has fallen',keepHint:'Your citadel. If it falls, you lose.',volleyHow:'Tap any foe to fire the lasers.',
   flames:[[45,438],[780,431],[45,1099],[787,1102],[62,998,'#ff5ac8'],[773,1003,'#ff5ac8']],cracks:[[193,208],[490,186],[646,223],[330,300],[560,330],[700,140]],fog:'#ff4a5a',plaque:['#0d3c47','#020c10','#5ff3ff'],rim:'#5ff3ff',gem:['#7ff6ff','#06303a'],
   flame:['#2fd0e0','#d8ffff'],foe:'#ff3348',foeRing:'#ff5a6a',foeLine:'#ff5a6a',foeBar:'#b0182a',foeParts:['#ffd0d4','#ff4a5a','#ff1a30'],orb:'#ff3a4a',foeGlow:.3,outline:true,
   fire:['#ffffff','#9ff8ff','#2fd0e0','#5ff3ff'],lamp:'neon',place:['#5ff3ff','#e6fffd'],holy:['#e6fffd','#5ff3ff','#ffffff'],water:'#5ff3ff',mote:['#5ff3ff','#ff4a5a'],numK:1.3,plaqueF:34,
   slash:'plasma',shots:'laser',rockArc:60,ambient:'rain',sfx:{card:'blip',summon:'warp',horn:'synth',arrow:'laser',hit:'zap',groan:'drone',die:'glitch',boom:'rail',magic:'chime'},
   feet:{u:[10,8],b:34,k:[62,58]},cast:.55,see:true}};
-const stored=()=>{try{return localStorage.getItem('hollowmere-art');}catch{return null;}};
-let ART=new URLSearchParams(location.search).get('art')||stored()||'future';if(!THEMES[ART])ART='future';
+const store={get(k){try{return localStorage.getItem('hollowmere-'+k);}catch{return null;}},set(k,v){try{v===null?localStorage.removeItem('hollowmere-'+k):localStorage.setItem('hollowmere-'+k,v);}catch{}}};
+let ART=new URLSearchParams(location.search).get('art')||store.get('art')||'future';if(!THEMES[ART])ART='future';
 let T=THEMES[ART];
 function skin(){T=THEMES[ART];for(const k in C){C[k][0]=T.names[k]||BASE[k][0];}document.body.dataset.art=ART;
   $('op').textContent=T.intro;for(const b of document.querySelectorAll('#styles button'))b.setAttribute('aria-pressed',b.dataset.art===ART);}
@@ -73,10 +74,10 @@ async function use(art){const set=await load(art);ART=art;IMG=set.img;WHITE=set.
   resize();}
 
 /* ---------- sound (synthesised) ---------- */
-let ac=null,muted=false,noiseBuf;
-function audio(){if(muted||FAST)return null;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}if(ac.state==='suspended')ac.resume();return ac;}
-function tone(f,dur,type='sine',vol=.2,to,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);to&&o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02);}
-function noise(dur,vol,f,to,type='lowpass',delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);to&&fl.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(a.destination);s.start(t,Math.random()*.3,dur);}
+let ac=null,out=null,muted=store.get('sound')==='off',noiseBuf;const LOUD=.4; // one volume for everything, switched to 0 by the sound button
+function audio(){if(muted||FAST)return null;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();out=ac.createGain();out.gain.value=LOUD;out.connect(ac.destination);noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}if(ac.state==='suspended')ac.resume();return ac;}
+function tone(f,dur,type='sine',vol=.2,to,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);to&&o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02);}
+function noise(dur,vol,f,to,type='lowpass',delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);to&&fl.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(out);s.start(t,Math.random()*.3,dur);}
 const SND={card(){noise(.09,.18,3000,1200,'bandpass');},coin(){tone(1320,.12,'triangle',.1);tone(1760,.18,'triangle',.08,0,.06);},
  summon(){tone(150,.3,'sine',.5,45);noise(.25,.25,500,100);},hit(){noise(.18,.45,2500,200);tone(110,.22,'square',.15,50);tone(900,.1,'sawtooth',.05,300);},
  arrow(){noise(.22,.2,900,4500,'bandpass');},boom(){noise(.8,.7,1400,60);tone(80,.7,'sine',.6,28);},magic(){[523,659,784,1047].forEach((f,i)=>tone(f,.5,'sine',.09,0,i*.07));},
@@ -93,7 +94,7 @@ const SND={card(){noise(.09,.18,3000,1200,'bandpass');},coin(){tone(1320,.12,'tr
  zap(){noise(.12,.4,6000,300,'highpass');tone(140,.2,'square',.15,45);tone(3200,.08,'sawtooth',.04,600);},
  drone(){tone(55,1,'sawtooth',.11,49);tone(82,1,'square',.04,78);noise(.9,.12,300,120);},
  glitch(){for(let i=0;i<5;i++)tone(200+Math.random()*900,.05,'square',.05,0,i*.05);noise(.35,.25,2000,200);},
- rail(){tone(3000,.25,'sawtooth',.06,180);noise(.9,.7,3000,60);tone(70,.8,'sine',.65,26);},
+ rail(){tone(3000,.25,'sawtooth',.06,180);noise(.9,.5,3000,60);tone(70,.8,'sine',.45,26);},
  chime(){[659,880,1175,1568].forEach((f,i)=>tone(f,.55,'sine',.08,0,i*.06));tone(2349,.4,'triangle',.03,0,.3);}};
 const SFX=new Proxy({},{get:(_,k)=>SND[T.sfx[k]||k]});
 
@@ -115,36 +116,33 @@ async function projectile(kind,from,to,ms=420){if(FAST)return;const p={kind,x:fr
   shots.splice(shots.indexOf(p),1);}
 
 /* ---------- state ---------- */
-let S=null,sel=null,busy=true,uid=0;
+/* G is the siege itself (sim.js), always one step ahead. S is its picture: the same soldiers with places and motion.
+   An order changes G at once and returns events; they wait in Q and are shown one after the other, so orders given during a blow are not lost. */
+let G=null,S=null,H=null,Q=[],showing=false,game=0,sel=null,busy=true,uid=1e6;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function make(id,side,type,slot){const c=C[id]||['',type,0,0,0];const e={id,side,type,slot,atk:c[3],hp:c[4],kw:c[6],ready:false,n:++uid,dx:0,dy:0,alpha:1,flash:0,squash:1,phase:rand(0,TAU)};
+function make(id,side,type,slot,src){const c=C[id]||['',type,0,0,0];const e={id,side,type,slot,atk:c[3],hp:c[4],kw:c[6],ready:false,n:++uid,...src,dx:0,dy:0,alpha:1,flash:0,squash:1,phase:rand(0,TAU)};
   e.x=type==='u'?SX[side][slot]:type==='b'?BX[side][slot]:416;e.y=SY[type][side];
   e.base=type==='u'?26:type==='b'?42:side?72:88;fit(e);return e;}
 function fit(e){const{id,side,type}=e,im=IMG['s_'+id],k=T.scale[id]||1,maxH=SIZE[id]*k*(side&&type==='u'?.93:1),maxW=WIDE[type]*k*(side&&type!=='k'?.9:1),iw=im?im.width:1,ih=im?im.height:1,s=Math.min(maxH/ih,maxW/iw);e.w=iw*s;e.h=ih*s;
   const f=T.feet;e.foot=f?(type==='u'?f.u[side]:type==='b'?f.b:f.k[side]):e.base;}
-function keep(side){const e=make(side?'barrow':'keep',side,'k',0);e.hp=side?20:28;e.max=e.hp;return e;}
-function newGame(){S={turn:0,over:false,p:[0,1].map(s=>({u:Array(5).fill(null),b:Array(4).fill(null),k:keep(s),gold:0,max:0,hand:[],deck:s?[]:deck()}))};
-  parts=[];texts=[];shots=[];ghosts=[];rings=[];
-  const me=S.p[0];me.hand=['farm','militia','knight'];for(const id of me.hand)me.deck.splice(me.deck.indexOf(id),1);
-  spawn(1,'crypt',1,true);spawn(1,'skeleton',2,true);sel=null;startTurn();}
-function spawn(side,id,slot,quiet){const e=make(id,side,C[id][1],slot);const p=S.p[side];(e.type==='u'?p.u:p.b)[slot]=e;
-  if(e.type==='u'&&p.b.some(b=>b&&b.id==='smithy'))e.atk++;
+function paint(){sel=null;S={p:[0,1].map(s=>{const p=G.p[s],see=e=>e&&make(e.id,s,e.type,e.slot,e);return{u:p.u.map(see),b:p.b.map(see),k:see(p.k)};})};parts=[];texts=[];shots=[];ghosts=[];rings=[];Q=[];showing=false;game++;sync();}
+function sync(){const p=G.p[0];H={hand:p.hand.slice(),gold:p.gold,cap:Sim.cap(G),turn:G.turn,buy:Sim.buyCost(G)};mark();}
+function mark(){const aim=Sim.targets(G,1).map(e=>e.n);for(const e of[...all(0),...all(1)]){const q=Sim.find(G,e.n);e.gone=!q;e.ready=!!q&&q.ready;e.aim=aim.includes(e.n);}}
+function spawn(side,id,slot,quiet,src){const e=make(id,side,C[id][1],slot,src);const p=S.p[side];(e.type==='u'?p.u:p.b)[slot]=e;
   if(!quiet&&!FAST){e.alpha=0;e.dy=-220;tween(380,t=>{e.alpha=Math.min(1,t*2);e.dy=-220*(1-t*t);}).then(()=>{e.dy=0;dust(e.x,e.y+14);ring(e.x,e.y+10,side?T.foeRing:T.holy[1]);shake=Math.max(shake,e.type==='b'||id==='troll'?9:5);SFX.summon();
      if(side)emit(e.x,e.y,20,{a:-1.57,spread:.7,v0:40,v1:160,c:T.foeParts,r0:4,r1:10,jx:40});return tween(220,t=>e.squash=1-Math.sin(t*Math.PI)*.12);});}
   return e;}
 const num=(e,txt,col)=>floatText(e.x+rand(-12,12),e.y-e.h*.6,txt,col,e.type==='k'?70:56);
 function hurt(e,n){if(e.hp<=0)return;e.hp-=n;num(e,'−'+n,'#ff6a4a');if(!FAST){e.flash=1;const c=centre(e);sparks(c.x,c.y,14);}
-  if(e.hp<=0){e.hp=0;const p=S.p[e.side];
-    if(e.type==='k'){if(!S.over){S.over=true;collapse(e);finish(e.side);}return;}
-    (e.type==='u'?p.u:p.b)[e.slot]=null;die(e);}}
+  if(e.hp<=0){e.hp=0;if(e.type==='k'){collapse(e);return;}
+    const p=S.p[e.side],row=e.type==='u'?p.u:p.b;if(row[e.slot]===e)row[e.slot]=null;die(e);}}
 function die(e){if(FAST)return;ghosts.push(e);SFX.die();const c=centre(e);
   emit(c.x,c.y,46,{v0:30,v1:230,g:-60,c:e.side?T.foeParts:T.fire,r0:5,r1:13,jx:e.w*.25,jy:e.h*.25,l0:.4,l1:1.2});e.type==='b'&&dust(e.x,e.y,34);
   tween(650,t=>{e.alpha=1-t;e.dy=30*t;e.flash=1-t;}).then(()=>ghosts.splice(ghosts.indexOf(e),1));}
 async function collapse(e){if(FAST)return;const c=centre(e);for(let i=0;i<9;i++){const x=c.x+rand(-110,110),y=c.y+rand(-80,70);emit(x,y,40,{v0:40,v1:340,g:250,c:T.fire,r0:8,r1:22});dust(x,y+40,14);shake=16;e.flash=1;SFX.boom();await wait(160);}tween(900,t=>{e.alpha=1-t*.75;e.dy=60*t;});}
 function heal(e,n){const g=Math.min(n,e.max-e.hp);if(g>0){e.hp+=g;num(e,'+'+g,'#9dff6a');emit(e.x,e.y-e.h*.3,26,{a:-1.57,spread:.5,v0:30,v1:130,c:T.holy,r0:4,r1:9,jx:e.w*.35,jy:30});SFX.magic();}}
 const all=s=>[...S.p[s].u,...S.p[s].b,S.p[s].k].filter(Boolean);
-const targets=s=>{const g=S.p[s].u.filter(u=>u&&u.kw==='guard');return g.length?g:all(s);};
-async function attack(a,d){a.ready=false;const dmg=a.kw==='siege'&&d.type!=='u'?a.atk*3:a.atk,back=d.type==='u'&&a.kw!=='ranged'?d.atk:0,tx=d.x-a.x,ty=d.y-a.y;
+async function attack(a,d,dmg=a.atk,back=0){const tx=d.x-a.x,ty=d.y-a.y;
   a.left=tx<-20;
   if(a.kw==='ranged'){if(a.id!=='archer')a.pose='raise';await tween(a.id==='archer'?170:320,t=>{a.dy=-Math.sin(t*Math.PI)*14;a.dx=-Math.sign(tx||1)*8*t;});a.pose=a.id==='archer'?'loose':'cut';a.dx=0;SFX.arrow();await projectile(a.side?'orb':'arrow',centre(a),centre(d),430);SFX.hit();hurt(d,dmg);wait(120).then(()=>{a.pose=null;});return;}
   a.pose='raise';await tween(260,t=>{const k=Math.sin(t*Math.PI/2);a.dx=-tx*.06*k;a.dy=-ty*.06*k-14*k;});
@@ -152,75 +150,90 @@ async function attack(a,d){a.ready=false;const dmg=a.kw==='siege'&&d.type!=='u'?
   SFX.hit();shake=Math.max(shake,dmg>=4?14:8);if(!FAST){const c=centre(d);rings.push({x:c.x,y:c.y,c:'#fff1c0',r:80,t:0,slash:Math.atan2(ty,tx)});}
   hurt(d,dmg);if(back)hurt(a,back);
   if(a.hp>0){const x=a.dx,y=a.dy;await wait(110);await tween(260,t=>{if(t>.35)a.pose=null;a.dx=x*(1-t);a.dy=y*(1-t)-Math.sin(t*Math.PI)*30;});a.dx=a.dy=0;}a.pose=null;}
-async function cast(side,id,t){const foe=1-side;
-  if(id==='volley'){const list=[...all(foe).filter(e=>e.type==='u'),S.p[foe].k];SFX.arrow();if(!FAST){const flights=[];for(let i=0;i<34;i++){const e=list[i%list.length],c=centre(e);flights.push(wait(i*16).then(()=>{i%6===0&&SFX.arrow();return projectile('arrow',{x:c.x+rand(120,320),y:c.y-rand(520,700)},{x:c.x+rand(-35,35),y:c.y+rand(-20,45)},430);}).then(()=>{const q=centre(e);sparks(q.x+rand(-30,30),q.y+rand(-10,40),4);}));}await Promise.all(flights);}
+async function cast(side,id,t,list){
+  if(id==='volley'){SFX.arrow();if(!FAST){const flights=[];for(let i=0;i<34;i++){const e=list[i%list.length],c=centre(e);flights.push(wait(i*16).then(()=>{i%6===0&&SFX.arrow();return projectile('arrow',{x:c.x+rand(120,320),y:c.y-rand(520,700)},{x:c.x+rand(-35,35),y:c.y+rand(-20,45)},430);}).then(()=>{const q=centre(e);sparks(q.x+rand(-30,30),q.y+rand(-10,40),4);}));}await Promise.all(flights);}
     SFX.hit();shake=12;list.forEach(e=>hurt(e,1));}
   if(id==='blessing'){SFX.magic();ring(t.x,t.y+10,T.holy[1],110);for(let i=0;i<14;i++){emit(t.x,t.y+10,5,{a:-1.57,spread:.25,v0:80,v1:260,c:T.holy,r0:4,r1:10,jx:55,jy:18});await wait(30);}t.atk+=2;t.hp+=2;num(t,'+2/+2','#ffd35a');t.flash=1;await wait(250);}
   if(id==='boulder'){SFX.arrow();const c=centre(t),from={x:side?120:712,y:side?0:1240},beam=T.shots==='laser';await projectile('rock',from,c,beam?380:800);if(beam&&!FAST)rings.push({beam:[from.x,from.y,c.x,c.y],t:0});SFX.boom();shake=26;emit(c.x,c.y,80,{v0:60,v1:480,g:400,c:T.fire,r0:8,r1:24});dust(c.x,c.y+50,30);ring(c.x,c.y,T.fire[1],170);hurt(t,5);await wait(250);}}
 
 function banner(txt,foe){if(FAST)return;const b=$('banner');b.textContent=txt;b.className='';void b.offsetWidth;b.className='go'+(foe?' foe':'');}
-async function startTurn(){if(S.over)return;const p=S.p[0];S.turn++;p.max=Math.min(7,S.turn+1);p.gold=p.max+p.b.filter(b=>b&&b.id==='farm').length;
-  for(const u of p.u)if(u)u.ready=true;
-  banner('Your turn');S.turn>1&&SFX.horn();
-  for(const b of p.b)if(b){if(b.id==='farm'){num(b,'+1','#ffd35a');emit(b.x,b.y-40,14,{a:-1.57,spread:.6,v0:60,v1:180,g:240,c:T.holy,r0:5,r1:9});}
-    if(b.id==='chapel')heal(p.k,2);
-    if(b.id==='watchtower'){const f=all(1).filter(e=>e.type==='u'),t=f.length?f[Math.random()*f.length|0]:S.p[1].k;SFX.arrow();projectile('bolt',{x:b.x,y:b.y-b.h*.75},centre(t),450).then(()=>{SFX.hit();hurt(t,1);});}}
-  if(S.over)return;
-  if(S.turn>1){const c=p.deck.shift()||(p.deck=deck()).shift();if(p.hand.length<5){p.hand.push(c);SFX.card();}}
-  busy=false;hint('Tap a card, or a soldier ringed in green.');ui();}
-async function enemyTurn(){busy=true;sel=null;ui();hint(T.stir);const f=S.p[1];f.max=Math.min(6,f.max+1);let g=S.turn<3?1:f.max-1;
-  for(const u of f.u)if(u)u.ready=true;banner(T.foeTurn,1);SFX.groan();await wait(1100);
-  if(S.turn%3===0&&f.b.includes(null)){const free=f.b.map((v,i)=>v?-1:i).filter(i=>i>=0);spawn(1,'crypt',free[0]);g-=1;await wait(650);}
-  g+=f.b.filter(Boolean).length>1?1:0;
-  for(let n=0;n<3&&!S.over;n++){const free=[2,1,3,0,4].find(i=>!f.u[i]),opts=['troll','bonelord','wraith','ghoul','skeleton'].filter(id=>C[id][2]<=g);if(free===undefined||!opts.length)break;
-    const id=opts[Math.random()<.7?0:Math.random()*opts.length|0];g-=C[id][2];spawn(1,id,free);await wait(700);}
-  for(const a of f.u){if(!a||!a.ready||S.over||a.hp<=0)continue;const ts=targets(0);
-    const good=ts.find(d=>d.type==='u'&&a.atk>=d.hp&&(d.atk<a.hp||a.kw==='ranged'));
-    const d=good||(ts.includes(S.p[0].k)?(Math.random()<.75?S.p[0].k:ts[Math.random()*ts.length|0]):ts[0]);await attack(a,d);await wait(300);}
-  if(!S.over)startTurn();}
-async function finish(loser){busy=true;await wait(1900);(loser?SFX.win:SFX.lose)();$('ot').textContent=loser?'Victory':T.fallen;$('op').textContent=(loser?T.won:T.lost)(S.turn);$('or').textContent='';$('go').textContent='Play again';$('over').className='dim';$('over').hidden=false;}
+/* ---------- showing what happened ---------- */
+const IDLE='Tap a card, or a soldier ringed in green.', find=n=>[...all(0),...all(1)].find(e=>e.n===n);
+async function show(){if(showing)return;showing=true;const my=game;while(Q.length&&my===game){await step(Q.shift());}if(my===game)showing=false;}
+async function step(v){const my=game;
+  if(v.t==='turn'){banner('Your turn');v.turn>1&&SFX.horn();sync();busy=!!G.over;hint(IDLE);ui();}
+  if(v.t==='farm'){const b=find(v.n);if(b){num(b,'+1','#ffd35a');emit(b.x,b.y-40,14,{a:-1.57,spread:.6,v0:60,v1:180,g:240,c:T.holy,r0:5,r1:9});}}
+  if(v.t==='heal')heal(find(v.n),v.k);
+  if(v.t==='draw')SFX.card();
+  if(v.t==='shot'){const b=find(v.a),d=find(v.d);SFX.arrow();await projectile('bolt',{x:b.x,y:b.y-b.h*.75},centre(d),450);SFX.hit();hurt(d,v.dmg);}
+  if(v.t==='foe'){hint(T.stir);banner(T.foeTurn,1);SFX.groan();await wait(1100);}
+  if(v.t==='spawn'){spawn(v.e.side,v.e.id,v.e.slot,v.quiet,v.e);if(v.e.side)await wait(700);else mark();}
+  if(v.t==='hit'){const a=find(v.a);await attack(a,find(v.d),v.dmg,v.back);if(a.side)await wait(300);}
+  if(v.t==='cast')await cast(0,v.id,find(v.at),v.list.map(find));
+  if(v.t==='over'){await wait(1900);if(my===game)finish(v.won);}}
+
+/* ---------- what stays on the device: the running siege and the record of each level ---------- */
+const LEVEL={easy:'Easy',normal:'Normal',hard:'Hard'};let level=store.get('level');if(!LEVEL[level])level='normal';
+let old=null;try{old=JSON.parse(store.get('best'));}catch{}
+const best=old&&typeof old==='object'?old:{}, rec=l=>best[l]||={won:0,played:0,turn:0,life:0,row:0};
+let fresh=true,news='';
+const keepSiege=()=>store.set('siege',G.over||fresh?null:Sim.save(G));
+function score(){const r=rec(G.level),won=G.over>0,life=G.p[0].k.hp;r.played++;news='';
+  if(won){r.won++;r.row++;if(!r.turn||G.turn<r.turn||G.turn===r.turn&&life>r.life){news=r.turn?'New best! ':'';r.turn=G.turn;r.life=life;}}else r.row=0;store.set('best',JSON.stringify(best));}
+const record=l=>{const r=rec(l);return r.played?`${LEVEL[l]}: ${r.won} of ${r.played} won${r.row>1?`, ${r.row} in a row`:''}.`+(r.turn?` Best: turn ${r.turn} with ${r.life} life left.`:''):`${LEVEL[l]}: no siege won yet.`;};
+function newGame(){G=Sim.create({level});fresh=true;store.set('siege',null);paint();busy=false;hint(IDLE);ui();}
+function finish(won){(won?SFX.win:SFX.lose)();screen(won?'Victory':T.fallen,(won?T.won:T.lost)(G.turn),true);}
+// title, menu and end screen are the same sheet
+function screen(head,text,end){const run=G&&!G.over&&!fresh;$('ot').textContent=head;$('op').textContent=text;$('over').className=end||run?'dim':'';sheet=end?'end':'menu';picks();$('over').hidden=false;}
+let sheet='title',sure=0;
+function picks(){const run=!G.over&&!fresh;for(const b of document.querySelectorAll('#levels button'))b.setAttribute('aria-pressed',b.dataset.level===level);
+  $('or').textContent=run?`Your siege waits on turn ${G.turn}.`:sheet==='end'?(level===G.level?news:'')+record(level):rec(level).played?record(level):HOW;$('go').textContent=G.over?'Play again':run?'Back to the siege':'Begin the siege';
+  sure=0;$('new').hidden=!run;$('new').textContent=`New siege (${LEVEL[level]})`;}
+const HOW='Play a card on a glowing place. Tap a soldier, then its target.';
 
 /* ---------- input and interface ---------- */
 const hint=t=>$('hint').textContent=t;
-function pickCard(i){if(busy)return;const p=S.p[0],id=p.hand[i],c=C[id];SFX.card();
-  if(sel&&sel.card===i){sel=null;hint('Tap a card, or a soldier ringed in green.');return ui();}
-  if(c[2]>p.gold){sel=null;hint(`${c[0]} costs ${c[2]} gold. You have ${p.gold}.`);return ui();}
-  sel={card:i,id};const how=c[1]==='b'?'Tap a glowing foundation.':c[1]==='u'?'Tap a glowing ring.':id==='volley'?T.volleyHow:id==='blessing'?'Tap one of your soldiers.':'Tap the foe to crush.';hint(`${c[0]}: ${c[5].toLowerCase()}. ${how}`);ui();}
-function spend(){const p=S.p[0];p.gold-=C[sel.id][2];p.hand.splice(sel.card,1);sel=null;SFX.coin();}
-async function tapSlot(kind,i){if(busy||!sel||sel.card==null)return;const p=S.p[0],id=sel.id,c=C[id];
-  if(c[1]!==kind||(kind==='u'?p.u:p.b)[i])return;spend();spawn(0,id,i);if(id==='paladin')heal(p.k,4);hint(kind==='u'?`${c[0]} can attack next turn.`:`${c[0]} built.`);ui();}
-async function tapEnt(e){if(busy)return;
-  if(sel&&sel.card!=null){const id=sel.id;
-    if((id==='volley'||id==='boulder')&&e.side===1||id==='blessing'&&e.side===0&&e.type==='u'){spend();busy=true;ui();await cast(0,id,e);busy=S.over;hint('Tap a card, or a soldier ringed in green.');return ui();}
-    return;}
-  if(e.side===0){if(e.type!=='u'){hint(e.type==='k'?T.keepHint:`${C[e.id][0]}: ${C[e.id][5].toLowerCase()}.`);return;}
-    if(!e.ready){hint(`${C[e.id][0]} is resting until next turn.`);return;}SFX.card();sel=sel&&sel.a===e?null:{a:e};hint(sel?'Choose what to attack.':'Tap a card, or a soldier ringed in green.');return ui();}
-  if(sel&&sel.a){if(!targets(1).includes(e)){hint('A shielded foe blocks the way. Strike it first.');return;}const a=sel.a;sel=null;busy=true;ui();await attack(a,e);busy=S.over;hint('Tap a card, or a soldier ringed in green.');ui();}
-  else hint(e.type==='k'?T.barrow:`${C[e.id][0]}${C[e.id][5]?': '+C[e.id][5].toLowerCase():''}.`);}
-function ui(){const p=S.p[0],cap=p.max+p.b.filter(b=>b&&b.id==='farm').length;
-  $('mana').innerHTML=`<b>${p.gold}</b>`+Array.from({length:Math.max(cap,p.gold)},(_,i)=>`<u class="${i<p.gold?'':'spent'}"></u>`).join('');$('mana').setAttribute('aria-label',`Gold ${p.gold} of ${cap}`);
-  $('status').textContent=`Turn ${S.turn}`;$('end').disabled=busy;
-  const h=$('hand'),n=p.hand.length;h.textContent='';const W=$('app').clientWidth,vh=$('app').clientHeight;
-  h.style.setProperty('--cw',Math.floor(Math.min(104,(W-24)/Math.max(n,4)-4,vh*.122))+'px');
-  p.hand.forEach((id,i)=>{const c=C[id],b=document.createElement('button'),o=i-(n-1)/2;b.className=`card ${c[1]}`+(c[2]>p.gold?' no':'')+(sel&&sel.card===i?' sel':'');
+function order(o){if(o.end){busy=true;sel=null;ui();}const ev=Sim.act(G,o);if(!ev)return false;fresh=false;Q.push(...ev);if(G.over){busy=true;score();}keepSiege();if(!o.end){sync();ui();}show();return true;}
+const waiting=()=>{if(!G.over)hint(T.wait);};
+function pickCard(i){if(busy)return waiting();const id=H.hand[i],c=C[id];SFX.card();
+  if(sel&&sel.card===i){sel=null;hint(IDLE);return ui();}
+  if(c[2]>H.gold){sel=null;hint(`${c[0]} costs ${c[2]} gold. You have ${H.gold}.`);return ui();}
+  sel={card:i,id};const how=c[1]==='b'?'Tap a glowing foundation.':c[1]==='u'?'Tap a glowing ring.':id==='volley'?T.volleyHow:id==='blessing'?'Tap one of your soldiers.':'Tap the foe to crush.';hint(`${c[0]}: ${says(id)}. ${how}`);ui();}
+function buy(){if(busy)return waiting();sel=null;if(H.hand.length>=Sim.HAND){hint('Your hand is full. Play a card first.');return ui();}
+  if(H.gold<H.buy){hint(`Another card costs ${H.buy} gold. You have ${H.gold}.`);return ui();}SFX.coin();hint(IDLE);order({buy:1});hint(`${C[H.hand[H.hand.length-1]][0]} drawn. The next card costs ${H.buy} gold.`);}
+function tapSlot(kind,i){if(!sel||sel.card==null)return;const id=sel.id,o={play:sel.card,slot:i};if(C[id][1]!==kind)return;sel=null;SFX.coin();order(o);hint(kind==='u'?`${C[id][0]} can attack next turn.`:`${C[id][0]} built.`);}
+function tapEnt(e){
+  if(sel&&sel.card!=null){const id=sel.id;if(C[id][1]!=='s'||!Sim.fits(G,id,e)||e.gone)return;const o={play:sel.card,at:e.n};sel=null;SFX.coin();order(o);return hint(IDLE);}
+  if(e.side===0){if(e.type!=='u'){hint(e.type==='k'?T.keepHint:`${C[e.id][0]}: ${says(e.id)}.`);return;}
+    if(!e.ready){hint(`${C[e.id][0]} is resting until next turn.`);return;}SFX.card();sel=sel&&sel.a===e?null:{a:e};hint(sel?'Choose what to attack.':IDLE);return ui();}
+  if(sel&&sel.a){if(e.gone){hint('That foe is already falling.');return;}if(!e.aim){hint('A shielded foe blocks the way. Strike it first.');return;}const o={hit:sel.a.n,at:e.n};sel=null;order(o);hint(IDLE);}
+  else hint(e.type==='k'?T.barrow:`${C[e.id][0]}${C[e.id][5]?': '+says(e.id):''}.`);}
+function ui(){const cap=H.cap;
+  $('mana').innerHTML=`<b>${H.gold}</b>`+Array.from({length:Math.max(cap,H.gold)},(_,i)=>`<u class="${i<H.gold?'':'spent'}"></u>`).join('');$('mana').setAttribute('aria-label',`Gold ${H.gold} of ${cap}`);
+  $('status').textContent=`Turn ${H.turn} · ${LEVEL[G.level]}`;$('end').disabled=busy;
+  $('buy').innerHTML=`+ Card <b>${H.buy}</b>`;$('buy').className=busy||H.gold<H.buy||H.hand.length>=Sim.HAND?'no':'';$('buy').setAttribute('aria-label',`Draw a card for ${H.buy} gold`);
+  const h=$('hand'),n=H.hand.length;h.textContent='';const W=$('dock').clientWidth,vh=$('app').clientHeight,wide=$('app').clientWidth>vh&&vh<=500,ch=Math.min(wide?170:156,vh*(wide?.44:.184));
+  h.style.setProperty('--ch',Math.floor(ch)+'px');h.style.setProperty('--cw',Math.floor(Math.min(ch*.667,(W-16)/Math.max(n,4)-2))+'px');
+  H.hand.forEach((id,i)=>{const c=C[id],b=document.createElement('button'),o=i-(n-1)/2;b.className=`card ${c[1]}`+(c[2]>H.gold?' no':'')+(sel&&sel.card===i?' sel':'');
     b.style.setProperty('--r',o*3.2+'deg');b.style.setProperty('--y',o*o*2.4+'px');b.setAttribute('aria-label',`${c[0]}, cost ${c[2]}. ${c[5]}`);
     b.innerHTML=`<div class="in"><div class="art" style="background-image:url(img/${T.dir}c_${id}.webp)"></div><strong>${c[0]}</strong><span>${c[5]}</span></div><i class="c">${c[2]}</i>`+(c[1]==='u'?`<i class="at">${c[3]}</i><i class="hp">${c[4]}</i>`:c[1]==='b'?`<i class="hp">${c[4]}</i>`:'');b.onclick=()=>pickCard(i);h.append(b);});}
 
 /* ---------- drawing ---------- */
 const cv=$('cv'),g=cv.getContext('2d');let view={s:1,ox:0,oy:0,dpr:1,W:1,H:1},back,vignette;
 function resize(){const st=$('stage'),W=st.clientWidth,H=st.clientHeight,dpr=Math.min(devicePixelRatio||1,2.5);cv.width=W*dpr;cv.height=H*dpr;
-  const s=Math.min(W/BW,H/1060),oy=BH*s>H?Math.min(0,Math.max(H-BH*s,H/2-616*s)):(H-BH*s)/2;view={s,ox:(W-BW*s)/2,oy,dpr,W,H};
-  $('hint').style.top=view.oy+612*s+'px';
+  const top=$('app').clientWidth>W?4:56,s=Math.min(W/BW,H/1060,(H-top)/940), // both health plates stay in view, the upper one below the buttons
+    oy=BH*s>H?Math.min(0,H-1140*s,Math.max(H-BH*s,H/2-616*s,top-200*s)):(H-BH*s)/2;view={s,ox:(W-BW*s)/2,oy,dpr,W,H};
+  $('hint').style.top=oy+612*s+'px';
   back=null;if(IMG.board){back=document.createElement('canvas');back.width=104;back.height=152;back.getContext('2d').drawImage(IMG.board,0,0,104,152);}
   vignette=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#000a');
-  S&&ui();}
-function empties(){if(!sel||sel.card==null||busy)return[];const k=C[sel.id][1];if(k==='s')return[];const p=S.p[0];return(k==='u'?p.u:p.b).map((v,i)=>v?null:{kind:k,i,x:(k==='u'?SX:BX)[0][i],y:SY[k][0]}).filter(Boolean);}
+  G&&ui();}
+function empties(){if(!sel||sel.card==null||busy)return[];const k=C[sel.id][1];if(k==='s')return[];const p=G.p[0];return(k==='u'?p.u:p.b).map((v,i)=>v?null:{kind:k,i,x:(k==='u'?SX:BX)[0][i],y:SY[k][0]}).filter(Boolean);}
 function oval(x,y,rx,ry,col,lw,fill){g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);if(fill){g.save();g.globalAlpha*=.22;g.fillStyle=col;g.fill();g.restore();}g.strokeStyle=col;g.lineWidth=lw;g.stroke();}
 function halo(x,y,rx,ry,col,t){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.55+.25*Math.sin(t*5);blob(g,col,x,y,rx*1.35,ry*1.35);g.globalAlpha=1;oval(x,y,rx,ry,col,5);g.restore();}
 function marks(e,t){const rx=e.type==='u'?(e.side?58:66):e.type==='b'?76:e.side?140:165,ry=rx*(e.type==='k'?.5:.6),y=e.y+(e.type==='k'?20:8);
   if(!busy&&!sel&&e.side===0&&e.ready&&e.type==='u')halo(e.x,y,rx,ry,'#7dff5a',t);
   if(sel&&sel.a===e)halo(e.x,y,rx,ry,'#ffffff',t);
-  if(sel&&(e.side===1&&(sel.a&&targets(1).includes(e)||sel.id==='boulder'||sel.id==='volley')||sel.id==='blessing'&&e.side===0&&e.type==='u'))halo(e.x,y,rx,ry,sel.id==='blessing'?'#ffd35a':'#ff4a2a',t);
+  if(sel&&(e.side===1&&(sel.a&&e.aim||sel.id==='boulder'||sel.id==='volley')||sel.id==='blessing'&&e.side===0&&e.type==='u'))halo(e.x,y,rx,ry,sel.id==='blessing'?'#ffd35a':'#ff4a2a',t);
   if(e.kw==='guard'){g.save();g.strokeStyle='#9fd0ff';g.lineWidth=7;g.globalAlpha=.85*e.alpha;g.beginPath();g.ellipse(e.x,y,rx*.95,ry*.95,0,.15,Math.PI-.15);g.stroke();g.restore();}}
 // sets without display bases stand on the board: a soft contact shadow under the feet and a long shadow thrown towards the viewer and to the right, away from the key light (upper left)
 function shadow(e,t){const fl=e.id==='wraith',u=e.type==='u',ground=e.y+e.foot-(u?2:e.type==='b'?8:14);g.save();
@@ -318,18 +331,22 @@ function frame(ms){const t=ms/1000,dt=Math.min(.05,t-last||.016);last=t;const{s,
   requestAnimationFrame(frame);}
 
 /* ---------- pointer ---------- */
-cv.addEventListener('click',ev=>{if(!S||busy)return;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-view.ox)/view.s,y=(ev.clientY-r.top-view.oy)/view.s;
+cv.addEventListener('click',ev=>{if(!S)return;if(busy)return waiting();const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left-view.ox)/view.s,y=(ev.clientY-r.top-view.oy)/view.s;
   const slot=empties().find(q=>((x-q.x)/70)**2+((y-q.y)/58)**2<1);if(slot)return tapSlot(slot.kind,slot.i);
   const ents=[...all(0),...all(1)].sort((a,b)=>b.y-a.y);
   const base=ents.find(e=>((x-e.x)/(e.type==='k'?150:e.type==='b'?66:62))**2+((y-e.y)/(e.type==='k'?100:52))**2<1);
   const body=base||ents.find(e=>Math.abs(x-e.x)<e.w*.4&&y>e.y+e.foot-e.h&&y<e.y+Math.max(e.base,e.foot)+28);
-  if(body)tapEnt(body);else if(sel){sel=null;hint('Tap a card, or a soldier ringed in green.');ui();}});
-addEventListener('resize',resize);
-$('end').onclick=()=>{if(!busy)enemyTurn();};
-$('go').onclick=()=>{audio();$('over').hidden=true;if(!S||S.over)newGame();else if(S.turn===1)banner('Your turn');};
-$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'Sound off':'Sound on';muted||SFX.coin();};
-$('menu').onclick=()=>{$('or').textContent='Tap a card, then a glowing place. Buildings help every turn. Soldiers wait one turn, then tap one and tap its target. Foes with a shield must be struck first.';$('op').textContent=T.rules;$('ot').textContent='Siege of Hollowmere';$('over').className='dim';$('go').textContent=S&&S.turn>1&&!S.over?'Back to the siege':'Begin the siege';$('over').hidden=false;};
-for(const b of document.querySelectorAll('#styles button'))b.onclick=async()=>{if(b.dataset.art===ART)return;const go=$('go'),was=go.textContent,op=$('op').textContent,dim=$('over').className;go.disabled=true;go.textContent='Painting…';
-  await use(b.dataset.art);try{localStorage.setItem('hollowmere-art',ART);}catch{}history.replaceState(null,'',location.pathname);
-  go.textContent=was;go.disabled=false;$('op').textContent=dim?T.rules:T.intro;ui();SFX.summon();};
-skin();use(ART).then(()=>{newGame();busy=false;ui();$('go').disabled=false;$('go').textContent='Begin the siege';requestAnimationFrame(frame);});
+  if(body)tapEnt(body);else if(sel){sel=null;hint(IDLE);ui();}});
+new ResizeObserver(resize).observe($('stage'));
+$('end').onclick=()=>{if(!busy)order({end:1});};
+$('buy').onclick=buy;
+$('go').onclick=()=>{audio();$('over').hidden=true;if(G.over||fresh){newGame();banner('Your turn');}};
+$('new').onclick=()=>{if(!sure){sure=1;$('new').textContent='Give up this siege? Tap again';return;}audio();$('over').hidden=true;newGame();banner('Your turn');};
+const sound=()=>$('snd').textContent=muted?'Sound off':'Sound on';sound();
+$('snd').onclick=()=>{muted=!muted;store.set('sound',muted?'off':'on');if(out)out.gain.value=muted?0:LOUD;sound();muted||SFX.coin();};
+$('menu').onclick=()=>{screen('Siege of Hollowmere',T.rules);$('or').textContent='Tap a card, then a glowing place. Soldiers wait one turn, then tap one and tap its target. Foes with a shield must be struck first. Spare gold buys another card.';};
+for(const b of document.querySelectorAll('#levels button'))b.onclick=()=>{level=b.dataset.level;store.set('level',level);picks();};
+for(const b of document.querySelectorAll('#styles button'))b.onclick=async()=>{if(b.dataset.art===ART)return;const go=$('go'),was=go.textContent,op=$('op').textContent;go.disabled=true;go.textContent='Painting…';
+  await use(b.dataset.art);store.set('art',ART);history.replaceState(null,'',location.pathname);
+  go.textContent=was;go.disabled=false;$('op').textContent=sheet==='end'?(G.over>0?T.won:T.lost)(G.turn):sheet==='menu'?T.rules:T.intro;ui();SFX.summon();};
+skin();use(ART).then(()=>{const kept=Sim.load(store.get('siege'));if(kept){G=kept;fresh=false;paint();busy=false;hint('The siege goes on.');ui();$('over').className='dim';}else newGame();picks();$('go').disabled=false;requestAnimationFrame(frame);});
