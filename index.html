@@ -135,6 +135,7 @@ const screenDpr=()=>Math.min(GameUI.dpr(),2.5), BOARD_KEY='hollowmere-board';
   try{if(localStorage.getItem('hollowmere-sound')==='off'&&localStorage.getItem('play.audio')===null)localStorage.setItem('play.audio',JSON.stringify({master:.8,music:.6,sfx:.8,mute:true}));}catch{}
   store.set('sound',null);
   GameUI.init({
+    assetSheet: true,
     title:'Siege of Hollowmere',version:Sim.VERSION,keyPrefix:'hollowmere-',calm:true,quitKeepsGame:true,
     replayHint:`Paste a replay code (${Sim.CODE}.…)`,restartHint:'Reloads the app. A running siege is kept.',
     sound:{test:lv=>GameAudio.test(THEMES[ART].sfx.summon||'summon',lv),music:false},
