@@ -1,7 +1,9 @@
 /* The rules of the siege, without pictures: plain state, seeded chance, one order in, a list of events out.
-   Runs in the page and in node (test/*.js). Any change of play raises VERSION: running sieges of an older version are dropped. */
+   Runs in the page and in node (test/*.js). Any change of play raises RULES, VERSION and CODE: running sieges and replay codes
+   of an older version are dropped. */
 (function(root){'use strict';
-const VERSION=2;
+// CODE is the replay prefix of this rules version; DT is the clock of a siege (it times orders and counts play time, no rule depends on it)
+const RULES=2, VERSION='rules '+RULES, CODE='HM'+RULES, DT=.1;
 // type u = soldier, b = building, s = spell; cost, attack, health, keyword
 const CARDS={
  farm:['b',2,0,5],smithy:['b',3,0,6],chapel:['b',3,0,5],watchtower:['b',4,0,6],
@@ -34,8 +36,8 @@ function draw(G,ev){const p=G.p[0];if(p.hand.length>=HAND)return;if(!p.deck.leng
 function strike(G,ev,a,d){a.ready=false;const dmg=a.kw==='siege'&&d.type!=='u'?a.atk*3:a.atk,back=d.type==='u'&&a.kw!=='ranged'?d.atk:0;
   ev.push({t:'hit',a:a.n,d:d.n,dmg,back});hurt(G,d,dmg);if(back)hurt(G,a,back);}
 
-function create(o={}){const level=LEVELS[o.level]?o.level:'normal',seed=(o.seed===undefined?Math.random()*2**32:o.seed)>>>0;
-  const G={v:VERSION,level,seed,rng:seed|0,turn:0,over:0,n:0,bought:0,p:[]};
+function newGame(o={}){const wanted=o.difficulty||o.level,level=LEVELS[wanted]?wanted:'normal',seed=(o.seed===undefined?Math.random()*2**32:o.seed)>>>0;
+  const G={v:RULES,level,seed,rng:seed|0,t:0,turn:0,over:0,n:0,bought:0,p:[],log:[]};
   for(const s of[0,1]){const k=make(G,s,s?'barrow':'keep',0);k.hp=k.max=s?LEVELS[level].foe:KEEP;G.p.push({u:Array(5).fill(null),b:Array(4).fill(null),k,gold:0,max:0,hand:[],deck:[]});}
   // first hand: three different cards by chance, at least one soldier for the first turn or the farm, nothing dearer than four
   const p=G.p[0];p.deck=shuffled(G);
@@ -63,7 +65,7 @@ function foe(G,ev){const f=G.p[1],L=LEVELS[G.level];ev.push({t:'foe'});f.max=Mat
 
 const fits=(G,id,e)=>id==='blessing'?e.side===0&&e.type==='u':id==='volley'?e.side===1:e.side===1;
 /* orders: {play:hand index,slot} | {play:hand index,at:entity} | {hit:own soldier,at:foe} | {buy:1} | {end:1}. Returns the events, or null when the rules forbid it. */
-function act(G,o){if(G.over)return null;const p=G.p[0],ev=[];
+function apply(G,o,slot=0){if(!o||slot!==0||G.over)return null;const p=G.p[0],ev=[];
   if(o.end){foe(G,ev);if(!G.over)ev.push(...begin(G));return ev;}
   if(o.buy){if(!canBuy(G))return null;p.gold-=buyCost(G);G.bought++;draw(G,ev);return ev;}
   if(o.play!==undefined){const id=p.hand[o.play],c=CARDS[id];if(!c||c[1]>p.gold)return null;
@@ -74,8 +76,45 @@ function act(G,o){if(G.over)return null;const p=G.p[0],ev=[];
   else{const a=p.u.find(u=>u&&u.n===o.hit),d=find(G,o.at);if(!a||!a.ready||!d||!targets(G,1).includes(d))return null;strike(G,ev,a,d);}
   if(G.over)ev.push({t:'over',won:G.over>0});return ev;}
 
+/* the only way the player changes the siege: apply the order and write it down for the replay */
+function act(G,o,slot=0){const ev=apply(G,o,slot);if(ev&&G.log)G.log.push([G.t,slot,{...o}]);return ev;}
+function tick(G){if(!G.over)G.t++;}
+// a generator of its own from a seed, the same numbers the siege draws
+function mulberry32(seed){const H={rng:seed|0};return()=>rnd(H);}
+
+/* score for the leaderboard: a win beats any loss; an earlier turn beats more life; harder levels count more. A loss counts the damage done. */
+const WEIGHT={easy:1,normal:2,hard:3};
+function score(G){const[m,f]=G.p;return(G.over>0?1000+Math.max(0,60-G.turn)*30+m.k.hp:(f.k.max-f.k.hp)*10)*WEIGHT[G.level];}
+function hash(G){const s=JSON.stringify([G.v,G.level,G.rng,G.t,G.turn,G.over,G.n,G.bought,G.p]);let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193);return h>>>0;}
+
+/* ---------- replay code: HM2.<level>.<seed36>.<name>.<end tick36>.<orders>, orders "<ticks since the last one, 36>:<order>" joined by "_" ----------
+   e end turn, b buy a card, p<card>,<place> build or call, c<card>,<target> cast, h<soldier>,<target> attack */
+const b36=n=>n.toString(36);
+function encOrder(a){return a.end?'e':a.buy?'b':a.hit!==undefined?'h'+b36(a.hit)+','+b36(a.at):a.at!==undefined?'c'+b36(a.play)+','+b36(a.at):'p'+b36(a.play)+','+b36(a.slot);}
+function decOrder(t){if(t==='e')return{end:1};if(t==='b')return{buy:1};const m=/^([hcp])([0-9a-z]{1,4}),([0-9a-z]{1,4})$/.exec(t);if(!m)return null;const x=parseInt(m[2],36),y=parseInt(m[3],36);
+  return m[1]==='h'?{hit:x,at:y}:m[1]==='c'?{play:x,at:y}:{play:x,slot:y};}
+function encodeReplay(G,name){if(!G.log)return'';const nm=encodeURIComponent(String(name||'').slice(0,12)).replace(/\./g,'%2E');let last=0;
+  const moves=G.log.map(([t,,a])=>{const d=t-last;last=t;return b36(d)+':'+encOrder(a);});
+  return[CODE,G.level[0],b36(G.seed),nm,b36(G.t),moves.join('_')].join('.');}
+const OTHERS={CS:['conquering-settlers','Conquering Settlers'],ST:['col-strat','Col Strat'],SC:['castle-storm','Castle Storm'],SK:['card-skirmish','Card Skirmish'],CU:['cultivation-secrets','Cultivation Secrets']};
+function decodeReplayWhy(code){const s=String(code==null?'':code).replace(/\s/g,''),pre=/^([A-Z]{2,3})(\d+)\./.exec(s),bad={err:'This code is damaged or incomplete.'};
+  if(!pre)return{err:'This is not a replay code.'};
+  if(pre[1]!=='HM'){const o=OTHERS[pre[1]];return o?{err:`This is a ${o[1]} code. It only plays in ${o[1]}.`,href:`../${o[0]}/`,hrefText:'Open '+o[1]}:{err:'This code is from another game.'};}
+  if(pre[1]+pre[2]!==CODE)return{err:`This code is from other rules (${pre[1]+pre[2]}). This game plays ${CODE} codes only.`};
+  const f=s.split('.');if(f.length!==6||s.length>30000)return bad;
+  const level=Object.keys(LEVELS).find(l=>l[0]===f[1]),seed=parseInt(f[2],36),end=parseInt(f[4],36);if(!level||!(seed>=0&&seed<2**32)||!(end>=0&&end<1e9))return bad;
+  let name,t=0;try{name=decodeURIComponent(f[3]).slice(0,12);}catch{return bad;}
+  const acts=[];for(const m of f[5]?f[5].split('_'):[]){const[d,o,more]=m.split(':'),a=decOrder(o||''),n=parseInt(d,36);if(!a||more!==undefined||!(n>=0))return bad;acts.push([t+=n,0,a]);}
+  return t>end?bad:{rp:{level,seed,name,end,acts}};}
+const decodeReplay=code=>decodeReplayWhy(code).rp||null;
+function newReplay(rp){return{g:newGame({seed:rp.seed,difficulty:rp.level}),rp,i:0,bad:false};}
+// one tick of playback: give the orders that are due, then the clock moves on as in play. Returns what happened.
+function replayTick(r){const ev=[],{acts}=r.rp;while(r.i<acts.length&&acts[r.i][0]<=r.g.t){const e=act(r.g,acts[r.i][2],acts[r.i][1]);if(!e){r.bad=true;r.i=acts.length;break;}r.i++;ev.push(...e);}tick(r.g);return ev;}
+
 const save=G=>JSON.stringify({...G,start:undefined});
-function load(s){try{const G=JSON.parse(s);return G&&G.v===VERSION&&LEVELS[G.level]&&G.p.length===2&&!G.over?G:null;}catch{return null;}}
-const Sim={VERSION,CARDS,DECK,LEVELS,HAND,create,act,targets,all,find,fits,cap,buyCost,canBuy,save,load};
+// sieges kept by an earlier page have no list of orders and no clock: they go on, only without a replay
+function load(s){try{const G=JSON.parse(s);if(!(G&&G.v===RULES&&LEVELS[G.level]&&G.p.length===2&&!G.over))return null;if(G.t===undefined)G.t=0;return G;}catch{return null;}}
+const Sim={VERSION,CODE,RULES,DT,CARDS,DECK,LEVELS,HAND,newGame,create:newGame,tick,act,apply,targets,all,find,fits,cap,buyCost,canBuy,score,hash,mulberry32,
+  encodeReplay,decodeReplay,decodeReplayWhy,newReplay,replayTick,save,load};
 if(typeof module!=='undefined')module.exports=Sim;else root.Sim=Sim;
-})(typeof window!=='undefined'?window:this);
+})(typeof globalThis!=='undefined'?globalThis:this);

@@ -18,4 +18,14 @@ t('saving in the middle changes nothing; old versions are refused',()=>{const G=
 t('every siege ends, numbers stay whole, gold is never owed',()=>{for(const l of Object.keys(S.LEVELS))for(let i=0;i<40;i++){const G=run(l,i);as(G.over);as(G.p[0].gold>=0);for(const s of[0,1])for(const e of S.all(G,s))as(Number.isInteger(e.hp)&&e.hp>=0);}});
 t('balance: enough cards, both plans work, levels differ',()=>{const N=300,w={};for(const l of Object.keys(S.LEVELS))for(const b of['base first','soldiers first']){let won=0,h=0,g=0,c=0,d=0;for(let i=0;i<N;i++){const G=play(S,bots[b],{level:l,seed:i*31},(t,H,g_,o)=>{if(t>4&&t<11){h+=H;c++;if(!o){g+=g_;d++;}}});won+=G.over>0;}w[l+b]=won/N;as(h/c>=2);as(g/d<3);}
  as(Math.abs(w['normalbase first']-w['normalsoldiers first'])<.15);for(const b of['base first','soldiers first']){as(w['normal'+b]>.45&&w['normal'+b]<.77);as(w['easy'+b]>w['normal'+b]+.1&&w['normal'+b]>w['hard'+b]+.1);}});
+t('a replay code rebuilds the siege bit for bit, on every level',()=>{for(const l of Object.keys(S.LEVELS))for(let i=0;i<8;i++){const G=S.newGame({difficulty:l,seed:i*977+3});
+  while(!G.over&&G.turn<60){bots['thinks a little'](G);for(let k=0;k<i*3+1;k++)S.tick(G);if(!G.over)S.act(G,{end:1});}
+  const code=S.encodeReplay(G,'A. b_c'),rp=S.decodeReplay(code);as(!/\s/.test(code));as(rp,code);as.equal(rp.name,'A. b_c');as.equal(rp.level,l);
+  const r=S.newReplay(rp);for(let k=0;k<20000&&!r.g.over;k++)S.replayTick(r);as(!r.bad);as.equal(S.hash(r.g),S.hash(G));as.equal(S.score(r.g),S.score(G));}});
+t('damaged and foreign codes are refused without throwing',()=>{for(const c of['',null,'x','HM2.','HM2.n.1.a.1.zz','HM2.n.1.%.1.','HM2.q.1.a.1.','HM2.n.1.a.0.1:e','HM1.n.1.a.1.'])as.equal(S.decodeReplay(c),null,String(c));
+ as(/Castle Storm/.test(S.decodeReplayWhy('SC7.abc').err));as.equal(S.decodeReplayWhy('ST3.x').href,'../col-strat/');
+ const r=S.newReplay(S.decodeReplay('HM2.n.1.a.0.0:p9,0'));S.replayTick(r);as(r.bad);});
+t('score: a win beats a loss, an earlier turn beats more life, hard counts more',()=>{const G=S.newGame({seed:1}),set=(over,turn,life,foe,level='normal')=>{Object.assign(G,{over,turn,level});G.p[0].k.hp=life;G.p[1].k.hp=foe;return S.score(G);};
+ as(set(1,30,1,0)>set(-1,30,0,1));as(set(1,8,1,0)>set(1,9,28,0));as(set(1,8,9,0)>set(1,8,8,0));as(set(1,8,9,0,'hard')>set(1,8,9,0));});
+t('a siege kept without a list of orders still goes on',()=>{const G=S.create({seed:3}),old=JSON.parse(S.save(G));delete old.log;delete old.t;const H=S.load(JSON.stringify(old));as(H);as(S.act(H,{end:1}));as.equal(S.encodeReplay(H,'x'),'');});
 console.log(n+' tests passed');
