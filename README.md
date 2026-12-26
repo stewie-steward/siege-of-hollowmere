@@ -5,12 +5,15 @@ A medieval card battle for the browser, built for phones. The dead of the Gravew
 **Play:** https://stewie-steward.github.io/siege-of-hollowmere/
 
 ## Themes
-Three themes with the same rules, picked on the title screen or through the Menu button during a game:
+Three themes with the same rules, under Settings > Video:
 - **Future samurai** (default): a neon citadel in the rain against the war machines of a dead city, with plasma blades, laser rain and a railgun.
 - **Samurai**: a moonlit Japanese castle garden against oni and vengeful spirits (Knight becomes Samurai, Grave Troll becomes Oni).
 - **Medieval**: a torch-lit keep against the dead of the Gravewood.
 
-Pictures, names, colours, effects and sounds change with the style. A link ending in `?art=samurai` or `?art=future` opens straight in that style.
+Pictures, names, colours, effects and sounds change with the theme. A link ending in `?art=samurai` or `?art=medieval` opens straight in that theme. A link ending in `?demo` shows every picture and effect; `?demo=scene&theme=samurai` shows one still scene.
+
+## Menu
+Play, Continue, Leaderboard and Settings. The level and your name are under Settings > Game, sound under Audio, fewer effects and battery saver under Video. The button at the top right of the field opens the menu; the siege waits while it is open.
 
 ## How to play
 - Tap a card, then a glowing place. Buildings go on the foundations beside your keep, soldiers on the rings in front.
@@ -27,7 +30,14 @@ Pictures, names, colours, effects and sounds change with the style. A link endin
 | Normal | 16 | 1 |
 | Hard | 20 | 2 |
 
-The first hand is drawn by chance, with at least one cheap soldier. Wins, the row of wins and the best siege of each level stay on your device, and so do the running siege and the sound setting.
+The first hand is drawn by chance, with at least one cheap soldier. A new level counts from the next siege.
+
+## Leaderboard and replays
+The best 20 sieges stay on your device. A win beats any loss, an earlier turn beats more life left, and the score counts double on Normal and triple on Hard. A loss scores the damage done to the enemy base. Wins, the row of wins and the best siege of each level are shown above the list.
+
+Every siege has a replay code: watch it from the leaderboard or the end screen, copy it and send it on, or paste one under Settings > Replay. While watching you can pause, run at double or fourfold speed and leave at any time.
+
+The running siege is kept and can be continued after closing the page.
 
 ## For developers
-`sim.js` holds the rules without pictures (seeded, runs in node), `game.js` shows them. `node test/rules.js` checks the rules, `node test/balance.js` lets simple plans play hundreds of sieges. A change of the rules raises `VERSION` in `sim.js`; running sieges of an older version are dropped.
+`sim.js` holds the rules without pictures (seeded, runs in node), `game.js` shows them, `index.html` connects them to the shared menu. `node test/rules.js` checks the rules, `node test/balance.js` lets simple plans play hundreds of sieges. A change of the rules raises `RULES` in `sim.js`; running sieges and replay codes of an older version are dropped.

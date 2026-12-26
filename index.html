@@ -19,11 +19,10 @@ body{margin:0;touch-action:manipulation;background:var(--bg);color:var(--ink);fo
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;display:block}
 header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 26px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(#070605e8,#07060500);pointer-events:none}
 header>*{pointer-events:auto}
-h1{font:800 22px/1 var(--display);margin:0;text-shadow:0 2px 6px #000;letter-spacing:.01em}
+:where(#app) h1{font:800 22px/1 var(--display);margin:0;text-shadow:0 2px 6px #000;letter-spacing:.01em}
 header small{color:var(--mute);font-weight:700}
-.hb{display:flex;gap:6px}
-button{min-height:44px;font:700 14px var(--body);color:var(--ink);background:linear-gradient(#3b3029,#1c1612);border:1px solid #806a48;border-radius:6px;padding:7px 11px;cursor:pointer;box-shadow:inset 0 1px 0 #fff2,0 2px 6px #0009}
-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:where(#app) button{min-height:44px;font:700 14px var(--body);color:var(--ink);background:linear-gradient(#3b3029,#1c1612);border:1px solid #806a48;border-radius:6px;padding:7px 11px;cursor:pointer;box-shadow:inset 0 1px 0 #fff2,0 2px 6px #0009}
+:where(#app) button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #hint{position:absolute;left:12px;right:12px;transform:translateY(-50%);text-align:center;font:700 14px/1.25 var(--body);text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none;padding:4px}
 #banner{position:absolute;left:0;right:0;top:44%;text-align:center;font:800 46px/1.3 var(--display);color:var(--gold);text-shadow:0 3px 0 #2a1800,0 0 24px #000,0 0 6px #000;pointer-events:none;opacity:0;background:linear-gradient(90deg,#0000,#000b 30% 70%,#0000)}
 #banner.go{animation:ban 1.3s ease both}
@@ -56,31 +55,22 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .card .hp{bottom:-2px;right:0;background:radial-gradient(circle at 35% 30%,#ff9a85,#b02c1a 55%,#4a0e07);border:1px solid #ffc0b0}
 .card.no{filter:grayscale(.75) brightness(.6)}
 .card.sel{transform:translateY(-12px) scale(1.08);z-index:3;box-shadow:0 0 0 2px #fff,0 0 18px #ffd35a,0 8px 16px #000}
-#over{position:absolute;inset:0;background:#0b0806 url(img/title.webp) center top/cover;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:22px max(22px,env(safe-area-inset-right,0px)) 26px max(22px,env(safe-area-inset-left,0px));text-align:center;z-index:5}
-#over::before{content:"";position:absolute;inset:0;background:linear-gradient(#000a,#0000 24% 68%,#070503e6 84%,#070503)}
-#over.dim::before{background:linear-gradient(#07050399,#070503cc)}
-#over>*{position:relative}
-#over h2{font:800 52px/.95 var(--display);margin:0 0 auto;color:var(--gold);text-shadow:0 4px 0 #2a1800,0 0 30px #000;text-wrap:balance}
-#over p{max-width:36ch;margin:0;line-height:1.35;font-size:16px;text-shadow:0 1px 4px #000}
-#over #or{font-size:14px;color:var(--mute)}
-#go{font:800 24px/1 var(--display);color:var(--dark);background:linear-gradient(#ffdc85,#d8952b);border:1px solid #fff0b8;padding:14px 34px;margin-top:6px;box-shadow:inset 0 -4px 0 var(--gold-d),0 4px 20px #f0a02055}
-#go:disabled{filter:grayscale(1) brightness(.6)}
-#over .pick{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin-top:2px}
-#over .pick span{flex:0 0 100%;font-weight:700;font-size:13px;color:var(--mute);margin-bottom:5px}
-#over .pick button{border-radius:0;min-width:82px;padding:7px 12px;box-shadow:none;color:var(--mute)}
-#over .pick button+button{border-left:0}
-#over .pick button:first-of-type{border-radius:8px 0 0 8px}
-#over .pick button:last-of-type{border-radius:0 8px 8px 0}
-#over .pick button[aria-pressed=true]{background:linear-gradient(#ffdc85,#d8952b);color:var(--dark);font-weight:800}
-#petals{display:none}
+.records{color:var(--gu-muted,#7fb8bd);font-size:12px;text-align:center;line-height:1.4;margin-bottom:8px}
+#gear{width:44px;flex:none}
+#rbar{display:flex;align-items:center;gap:5px;padding:7px 8px 0}
+#rbar button{min-width:44px;padding:4px 6px}
+#rbar button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#status.replay{color:var(--gold);letter-spacing:.06em}
+#rprog{flex:1;min-width:24px;font-size:11px;text-align:center;color:var(--mute)}
+#rprog i{display:block;height:5px;margin-bottom:3px;background:#0009}
+#rprog b{display:block;height:100%;width:0;background:var(--gold)}
 /* samurai: black lacquer, vermilion and gold */
 body[data-art=samurai]{--bg:#0b0710;--ink:#fbeee6;--mute:#d3b3b8;--gold:#ffcf6e;--gold-d:#7a1018;--dark:#22070a;--display:'Shippori Mincho B1',Georgia,serif;--num:'Shippori Mincho B1',Georgia,serif}
-body[data-art=samurai] h1{font-size:19px;line-height:1.15}
-body[data-art=samurai] button{background:linear-gradient(#38161c,#140709);border-color:#b98a46}
+body[data-art=samurai] :where(#app) h1{font-size:19px;line-height:1.15}
+body[data-art=samurai] :where(#app) button{background:linear-gradient(#38161c,#140709);border-color:#b98a46}
 body[data-art=samurai] #dock{background-image:url(img/samurai/wood.webp);border-top-color:#c99a48;box-shadow:0 -2px 0 #7a1018,0 -10px 24px #000a,inset 0 2px 0 #ffd98a44}
+body[data-art=samurai] #end{font-family:var(--display);font-weight:800;color:#ffeab5;background:linear-gradient(#d0343c,#8c1520);border-color:#ffd27a;box-shadow:inset 0 -3px 0 #520a10,0 3px 14px #e8303a66;text-shadow:0 1px 3px #000}
 body[data-art=samurai] #end{font-size:18px}
-body[data-art=samurai] #go{font-size:21px}
-body[data-art=samurai] #end,body[data-art=samurai] #go,body[data-art=samurai] #over .pick button[aria-pressed=true]{font-family:var(--display);font-weight:800;color:#ffeab5;background:linear-gradient(#d0343c,#8c1520);border-color:#ffd27a;box-shadow:inset 0 -3px 0 #520a10,0 3px 14px #e8303a66;text-shadow:0 1px 3px #000}
 body[data-art=samurai] #mana{font-family:var(--num)}
 body[data-art=samurai] .card{background:linear-gradient(150deg,#ffe3a0,#8a5a1c 28%,#e0b062 58%,#5c3410)}
 body[data-art=samurai] .card.b{background:linear-gradient(150deg,#ffb4a0,#8a1a20 30%,#e0705a 62%,#4a0a10)}
@@ -89,62 +79,95 @@ body[data-art=samurai] .card.sel{box-shadow:0 0 0 2px #fff,0 0 20px #ff6a7a,0 8p
 body[data-art=samurai] .card strong{font-family:var(--num);font-size:max(11px,calc(var(--cw2)*.118));line-height:1.2;background:linear-gradient(#f8eeda,#dcc294)}
 body[data-art=samurai] .card span{background:radial-gradient(#33141a,#12060a)}
 body[data-art=samurai] .card i{font-family:var(--num);font-size:calc(var(--cw2)*.165)}
-body[data-art=samurai] #over{background:#07050c url(img/samurai/title.webp) center top/100% auto no-repeat}
-body[data-art=samurai] #over::before{background:linear-gradient(#000a,#0000 20% 62%,#07050cd9 71%,#07050c 76%)}
-body[data-art=samurai] #over.dim{background-size:cover}
-body[data-art=samurai] #over.dim::before{background:linear-gradient(#07050c99,#07050ccc)}
-body[data-art=samurai] #over h2{font-size:46px;color:#fff3e4;text-shadow:0 3px 0 #7a1018,0 0 24px #000,0 0 8px #000}
 body[data-art=samurai] #banner{font-size:40px;color:#fff3e4;text-shadow:0 3px 0 #7a1018,0 0 14px #000;background:linear-gradient(90deg,#0000,#8c1520e6 24% 76%,#0000);border-block:2px solid #ffd27a88}
 body[data-art=samurai] #banner.foe{color:#d8ffee;background:linear-gradient(90deg,#0000,#0d3a2ee6 24% 76%,#0000)}
-body[data-art=samurai] #petals{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#petals i{position:absolute;top:-20px;left:calc(var(--x)*1%);width:var(--s);height:calc(var(--s)*.7);background:linear-gradient(120deg,#ffd6e4,#ff8fb5);border-radius:100% 0 100% 0;opacity:.85;animation:fall var(--d) linear var(--w) infinite}
-@keyframes fall{to{transform:translate(60px,105vh) rotate(560deg)}}
 /* future samurai: the family's "Plasma Katana" look: deep teal glass, cyan light, chamfered corners */
-body[data-art=future]{--bg:#020c10;--ink:#e6fffd;--mute:#7fb8bd;--dark:#021015;--display:'Chakra Petch',system-ui,sans-serif;--body:'Chakra Petch',system-ui,sans-serif}
-body[data-art=future] h1{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#e6fffd;text-shadow:0 0 10px #2fd0e0aa,0 2px 4px #000}
-body[data-art=future] button{text-transform:uppercase;letter-spacing:.05em;font-size:13px;border:1.5px solid #2fd0e0;border-radius:0;background:linear-gradient(#ffffff2b,#ffffff0a),#06222a;box-shadow:inset 0 0 12px #2fd0e044;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-body[data-art=future] .hb button,body[data-art=future] #over .pick button{white-space:nowrap;padding:7px 10px}
+body[data-art=future]{--bg:var(--gu-bg2,#020c10);--ink:var(--gu-text,#e6fffd);--mute:var(--gu-muted,#7fb8bd);--dark:#021015;--display:'Chakra Petch',system-ui,sans-serif;--body:'Chakra Petch',system-ui,sans-serif}
+body[data-art=future] :where(#app) h1{font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--gu-text,#e6fffd);text-shadow:0 0 10px #2fd0e0aa,0 2px 4px #000}
+body[data-art=future] :where(#app) button{text-transform:uppercase;letter-spacing:.05em;font-size:13px;border:1.5px solid var(--gu-line,#2fd0e0);border-radius:0;background:linear-gradient(#ffffff2b,#ffffff0a),var(--gu-bg1,#06222a);box-shadow:inset 0 0 12px #2fd0e044;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 body[data-art=future] .card{text-transform:none;letter-spacing:-.2px}
-body[data-art=future] #over .pick button{border-radius:0;border-left:1.5px solid #2fd0e0;margin:0 2px}
-body[data-art=future] #dock{background:#020c10 url(img/future/wood.webp) center/cover;border-top:2px solid #2fd0e0;box-shadow:0 -1px 0 #000,0 -6px 22px #2fd0e055,inset 0 2px 0 #5ff3ff44}
-body[data-art=future] #end,body[data-art=future] #go,body[data-art=future] #over .pick button[aria-pressed=true]{font-family:var(--display);font-weight:700;color:#021015;background:linear-gradient(#e6fffd,#5ff3ff 45%,#1aa9b8);border-color:#e6fffd;box-shadow:inset 0 -3px 0 #0c6a76,0 0 18px #5ff3ff88;text-shadow:none}
+body[data-art=future] #dock{background:var(--gu-bg2,#020c10) url(img/future/wood.webp) center/cover;border-top:2px solid var(--gu-line,#2fd0e0);box-shadow:0 -1px 0 #000,0 -6px 22px #2fd0e055,inset 0 2px 0 #5ff3ff44}
+body[data-art=future] #end{font-family:var(--display);font-weight:700;color:#021015;background:linear-gradient(var(--gu-text,#e6fffd),var(--gu-accent,#5ff3ff) 45%,#1aa9b8);border-color:var(--gu-text,#e6fffd);box-shadow:inset 0 -3px 0 #0c6a76,0 0 18px #5ff3ff88;text-shadow:none}
 body[data-art=future] #end{font-size:17px;letter-spacing:.08em}
-body[data-art=future] #go{font-size:19px;letter-spacing:.08em;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 body[data-art=future] #end:disabled{filter:grayscale(.9) brightness(.5)}
 body[data-art=future] #mana{font-family:var(--display);font-weight:700}
-body[data-art=future] .card{border-radius:3px;background:linear-gradient(150deg,#e6fffd,#2fd0e0 26%,#0c3a44 58%,#5ff3ff)}
+body[data-art=future] .card{border-radius:3px;background:linear-gradient(150deg,var(--gu-text,#e6fffd),var(--gu-line,#2fd0e0) 26%,var(--gu-bg0,#0c3a44) 58%,var(--gu-accent,#5ff3ff))}
 body[data-art=future] .card.b{background:linear-gradient(150deg,#d9fff0,#38c99a 28%,#0b3a30 60%,#7dffcf)}
 body[data-art=future] .card.s{background:linear-gradient(150deg,#ffe0f4,#d05ac0 28%,#3a0d40 60%,#ff8ae6)}
-body[data-art=future] .card .in{border-radius:1px;background:#020c10}
+body[data-art=future] .card .in{border-radius:1px;background:var(--gu-bg2,#020c10)}
 body[data-art=future] .card .art{box-shadow:inset 0 -10px 14px #020c10cc}
-body[data-art=future] .card strong{font:700 max(11px,calc(var(--cw2)*.106))/1.2 var(--display);letter-spacing:-.4px;background:linear-gradient(#0d3c47,#06222a);color:#e6fffd;border-block:1px solid #2fd0e0}
-body[data-art=future] .card span{background:radial-gradient(#0d2f38,#020c10);font-family:var(--body);font-weight:500;font-size:max(11px,calc(var(--cw2)*.1))}
+body[data-art=future] .card strong{font:700 max(11px,calc(var(--cw2)*.106))/1.2 var(--display);letter-spacing:-.4px;background:linear-gradient(var(--gu-panel,#0d3c47),var(--gu-bg1,#06222a));color:var(--gu-text,#e6fffd);border-block:1px solid var(--gu-line,#2fd0e0)}
+body[data-art=future] .card span{background:radial-gradient(#0d2f38,var(--gu-bg2,#020c10));font-family:var(--body);font-weight:500;font-size:max(11px,calc(var(--cw2)*.1))}
 body[data-art=future] .card i{font-family:var(--display);font-weight:700;font-size:calc(var(--cw2)*.16)}
-body[data-art=future] .card .at{background:radial-gradient(circle at 35% 30%,#e6fffd,#2fd0e0 55%,#06303a);border-color:#e6fffd}
-body[data-art=future] .card.sel{transform:translateY(-12px) scale(1.08);box-shadow:0 0 0 2px #e6fffd,0 0 20px #5ff3ff,0 8px 16px #000}
-body[data-art=future] #over{background:#020c10 url(img/future/title.webp) center top/100% auto no-repeat}
-body[data-art=future] #over::before{background:linear-gradient(#020c10aa,#0000 20% 60%,#020c10d9 70%,#020c10 76%)}
-body[data-art=future] #over.dim{background-size:cover}
-body[data-art=future] #over.dim::before{background:linear-gradient(#020c1099,#020c10cc)}
-body[data-art=future] #over h2{font-size:40px;letter-spacing:.06em;text-transform:uppercase;color:#e6fffd;text-shadow:0 0 18px #2fd0e0,0 3px 0 #0c3a44,0 0 30px #000}
-body[data-art=future] #banner{font-size:34px;letter-spacing:.1em;text-transform:uppercase;color:#e6fffd;text-shadow:0 0 14px #5ff3ff,0 2px 0 #0c3a44;background:linear-gradient(90deg,#0000,#06222ae6 24% 76%,#0000);border-block:1.5px solid #5ff3ff99}
+body[data-art=future] .card .at{background:radial-gradient(circle at 35% 30%,var(--gu-text,#e6fffd),var(--gu-line,#2fd0e0) 55%,#06303a);border-color:var(--gu-text,#e6fffd)}
+body[data-art=future] .card.sel{transform:translateY(-12px) scale(1.08);box-shadow:0 0 0 2px var(--gu-text,#e6fffd),0 0 20px var(--gu-accent,#5ff3ff),0 8px 16px #000}
+body[data-art=future] #banner{font-size:34px;letter-spacing:.1em;text-transform:uppercase;color:var(--gu-text,#e6fffd);text-shadow:0 0 14px var(--gu-accent,#5ff3ff),0 2px 0 var(--gu-bg0,#0c3a44);background:linear-gradient(90deg,#0000,#06222ae6 24% 76%,#0000);border-block:1.5px solid #5ff3ff99}
 body[data-art=future] #banner.foe{color:#ffe0e4;text-shadow:0 0 14px #ff3348,0 2px 0 #3a0610;background:linear-gradient(90deg,#0000,#3a0610e6 24% 76%,#0000);border-color:#ff5a6a99}
-body[data-art=future] #petals{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
-body[data-art=future] #petals i{width:1.5px;height:calc(var(--s)*4);border-radius:0;background:linear-gradient(#bff6ff00,#bff6ffaa);opacity:.5;animation:rain calc(var(--d)/9) linear var(--w) infinite}
-@keyframes rain{to{transform:translate(18vh,105vh)}}
 /* a phone held sideways: board on the left, cards on the right */
 @media (orientation:landscape) and (max-height:500px){#app{max-width:none;flex-direction:row}#stage{flex:0 0 auto;width:calc(100dvh*.785)}#dock{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:3px solid #6e5226;padding-right:env(safe-area-inset-right,0px)}
-#stage{z-index:1}header{left:100%;right:auto;width:calc(100vw - 100%);box-sizing:border-box;background:none;padding-bottom:0}h1{font-size:18px}#hint{font-size:12px}#banner{font-size:32px!important}
-#over{justify-content:center;gap:6px;padding-block:8px}#over h2{font-size:28px!important;margin:0}#over p{max-width:70ch;font-size:14px}#over::before,body[data-art] #over::before{background:#0009}body[data-art] #over{background-size:cover}#go{padding:8px 28px}#over .pick span{flex:0 0 auto;margin:0 8px 0 0}}
-@media (prefers-reduced-motion:reduce){#petals{display:none!important}#banner.go{animation-duration:.8s}}
+#stage{z-index:1}header{left:100%;right:auto;width:calc(100vw - 100%);box-sizing:border-box;background:none;padding-bottom:0}:where(#app) h1{font-size:18px}#hint{font-size:12px}#banner{font-size:32px!important}
 </style>
 <div id="app">
 <div id="stage"><canvas id="cv" role="img" aria-label="Battlefield"></canvas>
-<header><div><h1>Siege of Hollowmere</h1><small id="status"></small></div><div class="hb"><button id="snd">Sound on</button><button id="menu">Menu</button></div></header>
+<header><div><h1>Siege of Hollowmere</h1><small id="status"></small></div><button id="gear" aria-label="Menu">☰</button></header>
 <div id="hint" role="status"></div><div id="banner" aria-hidden="true"></div></div>
-<div id="dock"><div id="bar"><div id="mana"></div><button id="buy">+ Card</button><button id="end">End turn</button></div><div id="hand"></div></div>
-<div id="over"><h2 id="ot">Siege of Hollowmere</h2><p id="op">The dead of the Gravewood march on your keep. Bring their barrow down before your walls fall.</p><p id="or">Play a card on a glowing place. Tap a soldier, then its target.</p><div id="levels" class="pick" role="group" aria-label="Level"><button data-level="easy">Easy</button><button data-level="normal">Normal</button><button data-level="hard">Hard</button></div><div id="styles" class="pick" role="group" aria-label="Theme"><span>Theme</span><button data-art="future">Future samurai</button><button data-art="samurai">Samurai</button><button data-art="medieval">Medieval</button></div><button id="go" disabled>Raising the castle…</button><button id="new" hidden>New siege</button><div id="petals" aria-hidden="true"><i style="--x:11;--d:7s;--w:-0s;--s:7px"></i><i style="--x:48;--d:12s;--w:-7s;--s:12px"></i><i style="--x:85;--d:9s;--w:-3s;--s:10px"></i><i style="--x:22;--d:14s;--w:-10s;--s:8px"></i><i style="--x:59;--d:11s;--w:-6s;--s:13px"></i><i style="--x:96;--d:8s;--w:-2s;--s:11px"></i><i style="--x:33;--d:13s;--w:-9s;--s:9px"></i><i style="--x:70;--d:10s;--w:-5s;--s:7px"></i><i style="--x:7;--d:7s;--w:-1s;--s:12px"></i><i style="--x:44;--d:12s;--w:-8s;--s:10px"></i><i style="--x:81;--d:9s;--w:-4s;--s:8px"></i><i style="--x:18;--d:14s;--w:-0s;--s:13px"></i><i style="--x:55;--d:11s;--w:-7s;--s:11px"></i><i style="--x:92;--d:8s;--w:-3s;--s:9px"></i><i style="--x:29;--d:13s;--w:-10s;--s:7px"></i><i style="--x:66;--d:10s;--w:-6s;--s:12px"></i></div></div>
+<div id="dock"><div id="rbar" hidden><button id="rplay" aria-label="Pause">❚❚</button><button data-x="1">×1</button><button data-x="2">×2</button><button data-x="4">×4</button><div id="rprog"><i><b id="rfill"></b></i><span id="rat"></span></div><button id="rexit">Leave</button></div><div id="bar"><div id="mana"></div><button id="buy">+ Card</button><button id="end">End turn</button></div><div id="hand"></div></div>
 </div>
 <script src="frames.js"></script>
 <script src="sim.js"></script>
+<script src="ui.js"></script>
+<script src="audio.js"></script>
+<script src="sounds.js"></script>
+<script>
+// what the picture takes from the shell: the pixel density (lower with Battery saver) and where the best sieges are kept
+const screenDpr=()=>Math.min(GameUI.dpr(),2.5), BOARD_KEY='hollowmere-board';
+</script>
 <script src="game.js"></script>
+<script>
+'use strict';
+/* the shell around the siege: shared menu, settings, leaderboard, saving and the drawing loop */
+(function(){
+  if(DEMO!==null){const s=document.createElement('script');s.src='demo.js';document.body.append(s);return;} // ?demo, ?demo=scene
+  const loop=ms=>{frame(ms);GameUI.raf(loop);};
+  const setTheme=v=>{if(!THEMES[v])return;store.set('theme',v);history.replaceState(null,'',location.pathname);use(v).then(()=>{G&&ui();});};
+  GameAudio.init({sounds:SOUNDS,levels:()=>GameUI.audio()});
+  // the old sound button: a device that was quiet stays quiet, unless the shared setting exists already
+  try{if(localStorage.getItem('hollowmere-sound')==='off'&&localStorage.getItem('play.audio')===null)localStorage.setItem('play.audio',JSON.stringify({master:.8,music:.6,sfx:.8,mute:true}));}catch{}
+  store.set('sound',null);
+  GameUI.init({
+    title:'Siege of Hollowmere',version:Sim.VERSION,keyPrefix:'hollowmere-',calm:true,quitKeepsGame:true,
+    replayHint:`Paste a replay code (${Sim.CODE}.…)`,restartHint:'Reloads the app. A running siege is kept.',
+    sound:{test:lv=>GameAudio.test(THEMES[ART].sfx.summon||'summon',lv),music:false},
+    video:{label:'Theme',def:'future',styles:['future','samurai','medieval'].map(v=>({v,l:THEMES[v].label})),get:()=>ART,set:setTheme},
+    rows:[
+      {id:'level',type:'seg',label:'Level',hint:'Counts from the next siege. Scores: Easy x1, Normal x2, Hard x3.',def:'normal',options:Object.entries(LEVEL).map(([v,l])=>({v,l})),get:()=>level,set:v=>{if(LEVEL[v]){level=v;store.set('level',v);}}},
+      {id:'name',type:'text',label:'Leaderboard name',max:12,def:'Warden',clean:v=>v.replace(/[<>&"]/g,''),get:()=>pname,set:v=>{pname=cleanName(v)||'Warden';store.set('name',pname);}}],
+    canContinue:()=>R?!kept.fresh&&!kept.G.over:!fresh&&!!G&&!G.over,
+    cont:()=>{if(R){exitReplay();GameUI.close();}},
+    play:newGame,
+    renderBoard:(el,me)=>renderBoard(el,me),
+    loadReplay:code=>{const d=Sim.decodeReplayWhy(code);return d.rp?{label:`${d.rp.name||'a siege'}, ${LEVEL[d.rp.level]}, ${d.rp.acts.length} orders`}:d;},
+    watchReplay:startReplay,
+    onQuit:()=>saver.now(),beforeWipe:()=>saver.stop(),
+    deviceInfo:()=>`screen ${screen.width}x${screen.height}\nviewport ${innerWidth}x${innerHeight}\n${'dpr ' + devicePixelRatio}\nsafe-area bottom ${getComputedStyle($('hand')).paddingBottom}`
+  });
+  $('gear').onclick=()=>{if(G.over&&!ended&&!R)return;GameUI.open('main');}; // the end screen comes first
+
+  // the siege kept from last time; one that cannot be read is put aside, not overwritten
+  const before=store.get('siege');if(before!==null){if(store.get('save')===null)store.set('save',before);store.set('siege',null);}
+  const raw=store.get('save'),was=Sim.load(raw);if(raw!==null&&!was)store.set('save-old',raw);
+  saver=GameUI.autosave('hollowmere-save',()=>{const m=R?kept:{G,fresh};return m.G&&!m.fresh&&!m.G.over?Sim.save(m.G):null;});
+  if(was){G=was;fresh=false;ended=false;}else G=Sim.newGame({difficulty:level});
+  paint();busy=fresh;ui();hint(was?'The siege goes on.':'');saver.now();
+  setInterval(()=>{if(!R&&!fresh&&!paused()&&!GameUI.endOpen())Sim.tick(G);},Sim.DT*1000); // counts the time played
+  use(ART);GameUI.open('main');GameUI.raf(loop);
+
+  // iOS: no double-tap or pinch zoom; a quick second tap still counts as a tap
+  let lastTap=0,from=null;
+  document.addEventListener('touchstart',e=>{from=e.changedTouches[0];},{passive:true});
+  document.addEventListener('touchend',e=>{const now=Date.now(),at=e.changedTouches[0],quick=now-lastTap<350;lastTap=now;
+    if(!quick||!from||Math.hypot(at.clientX-from.clientX,at.clientY-from.clientY)>10||e.target.closest('input,textarea'))return;
+    e.preventDefault();const b=e.target.closest('button,a,canvas');if(b&&!b.disabled)b.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:at.clientX,clientY:at.clientY}));},{passive:false});
+  for(const n of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(n,e=>e.preventDefault());
+})();
+</script>

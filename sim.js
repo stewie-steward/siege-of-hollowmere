@@ -114,7 +114,7 @@ function replayTick(r){const ev=[],{acts}=r.rp;while(r.i<acts.length&&acts[r.i][
 const save=G=>JSON.stringify({...G,start:undefined});
 // sieges kept by an earlier page have no list of orders and no clock: they go on, only without a replay
 function load(s){try{const G=JSON.parse(s);if(!(G&&G.v===RULES&&LEVELS[G.level]&&G.p.length===2&&!G.over))return null;if(G.t===undefined)G.t=0;return G;}catch{return null;}}
-const Sim={VERSION,CODE,RULES,DT,CARDS,DECK,LEVELS,HAND,newGame,create:newGame,tick,act,apply,targets,all,find,fits,cap,buyCost,canBuy,score,hash,mulberry32,
+const Sim={VERSION,CODE,RULES,DT,CARDS,DECK,LEVELS,WEIGHT,HAND,newGame,create:newGame,tick,act,apply,targets,all,find,fits,cap,buyCost,canBuy,score,hash,mulberry32,
   encodeReplay,decodeReplay,decodeReplayWhy,newReplay,replayTick,save,load};
 if(typeof module!=='undefined')module.exports=Sim;else root.Sim=Sim;
 })(typeof globalThis!=='undefined'?globalThis:this);
