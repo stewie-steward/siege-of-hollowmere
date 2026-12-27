@@ -20,7 +20,7 @@ Play, Continue, Leaderboard and Settings. The level and your name are under Sett
 - Gold grows each turn. From turn three on you draw two cards a turn. Spare gold buys another card: 2 gold, one more for each further card in the same turn. A hand holds five.
 - **Farm** +1 gold a turn, **Smithy** +1 attack for new soldiers, **Chapel** heals your keep 2 a turn, **Watchtower** shoots a foe for 1 a turn.
 - Soldiers wait one turn. Then tap one and tap its target. You need not wait for a blow to end before the next order.
-- Foes with a shield must be struck first, and foes must strike your shields first. Longbows take no return blow. The battering ram does triple damage to buildings.
+- Foes with a shield must be struck first, and foes must strike your shields first. Longbows take no return blow. The battering ram triples its own attack against buildings (bonuses from a smithy or blessing are added once). A broken crypt takes 4 life from the enemy base. Every siege has one of five enemy traits, shown at the start and never the same twice in a row. With no soldier left against four or more foes you can give up.
 - **Arrow Storm** hurts every foe, **Blessing** strengthens a soldier, the **Trebuchet** crushes one foe.
 
 ## Levels and records

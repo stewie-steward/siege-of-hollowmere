@@ -15,7 +15,7 @@ const rand=(a,b)=>a+Math.random()*(b-a), TAU=Math.PI*2;
 /* ---------- cards: numbers come from the rules (sim.js), words live here ---------- */
 const TEXT={ // name, words on the card, sentence for the chosen card (where the card says less)
  farm:['Farm','+1 gold every turn'],smithy:['Smithy','New soldiers +1 attack'],chapel:['Chapel','Heals your keep 2 a turn'],watchtower:['Watchtower','Hits a foe for 1 a turn'],
- militia:['Militia','Shield','foes must strike this one first'],archer:['Longbow','Takes no return blow'],knight:['Knight','Shield','foes must strike this one first'],ram:['Ram','Triple damage to buildings'],paladin:['Paladin','Shield. Heals keep 4','foes must strike this one first, and your keep heals 4'],
+ militia:['Militia','Shield','foes must strike this one first'],archer:['Longbow','Takes no return blow'],knight:['Knight','Shield','foes must strike this one first'],ram:['Ram','Own attack triple on buildings'],paladin:['Paladin','Shield. Heals keep 4','foes must strike this one first, and your keep heals 4'],
  volley:['Arrow Storm','1 damage to all foes'],blessing:['Blessing','A soldier gets +2/+2'],boulder:['Trebuchet','5 damage to one foe'],
  skeleton:['Skeleton',''],ghoul:['Ghoul',''],wraith:['Wraith','Takes no return blow'],bonelord:['Bone Lord','Shield','you must strike this one first'],troll:['Grave Troll','Shield','you must strike this one first'],crypt:['Crypt','The dead gather faster']};
 const C=Object.fromEntries(Object.entries(TEXT).map(([k,t])=>{const[type,cost,atk,hp,kw]=Sim.CARDS[k];return[k,[t[0],type,cost,atk,hp,t[1],kw]];}));
@@ -150,6 +150,7 @@ async function step(v){const my=game;
   if(v.t==='farm'){const b=find(v.n);if(b){num(b,'+1','#ffd35a');emit(b.x,b.y-40,14,{a:-1.57,spread:.6,v0:60,v1:180,g:240,c:T.holy,r0:5,r1:9});}}
   if(v.t==='heal')heal(find(v.n),v.k);
   if(v.t==='draw')SFX.card();
+  if(v.t==='collapse'){const d=find(v.d);if(d){SFX.hit();shake=12;hurt(d,v.dmg);await wait(400);}}
   if(v.t==='shot'){const b=find(v.a),d=find(v.d);SFX.arrow();await projectile('bolt',{x:b.x,y:b.y-b.h*.75},centre(d),450);SFX.hit();hurt(d,v.dmg);}
   if(v.t==='foe'){hint(T.stir);banner(T.foeTurn,1);SFX.groan();await wait(1100);}
   if(v.t==='spawn'){spawn(v.e.side,v.e.id,v.e.slot,v.quiet,v.e);if(v.e.side)await wait(700);else mark();}
@@ -164,7 +165,7 @@ let pname=cleanName(store.get('name'))||'Warden';
 const read=k=>{try{return JSON.parse(store.get(k));}catch{return null;}};
 const old=read('best'), best=old&&typeof old==='object'?old:{}, rec=l=>best[l]||={won:0,played:0,turn:0,life:0,row:0};
 // the best 20; a code of older rules keeps its score and loses the replay
-const kv=read(BOARD_KEY.slice(11)), board=(Array.isArray(kv)?kv:[]).filter(e=>e&&typeof e.score==='number').map(e=>e.code&&!e.code.startsWith(Sim.CODE+'.')?{...e,code:null}:e);
+const kv=read(BOARD_KEY.slice(11)), board=(Array.isArray(kv)?kv:[]).filter(e=>e&&typeof e.score==='number').map(e=>e.code&&!/^HM[23]\./.test(e.code)?{...e,code:null}:e);
 // fresh: the field behind the menu that nobody has started yet
 let fresh=true,news='',saver=null,row=null,ended=true;
 const secs=g=>Math.round((g.t||0)*Sim.DT), clockText=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -177,10 +178,18 @@ const record=l=>{const r=rec(l);return r.played?`${LEVEL[l]}: ${r.won} of ${r.pl
 function renderBoard(el,me){GameUI.list(el,board,{me,heading:'Best 20 on this device',watch:startReplay,canWatch:e=>!!Sim.decodeReplay(e.code),
     detail:e=>`${e.won?'won':'lost'}, turn ${e.turns}, ${LEVEL[e.diff]||e.diff}, ${clockText(e.t||0)}`});
   const d=document.createElement('div');d.className='records';for(const l in LEVEL)if(rec(l).played){const p=document.createElement('div');p.textContent=record(l);d.append(p);}el.prepend(d);}
-function newGame(){R=null;GameUI.endClose();G=Sim.newGame({difficulty:level});fresh=false;ended=false;paint();busy=false;replayBar();keepSiege();hint(IDLE);ui();banner('Your turn');}
+// the enemy's trait is shown at the start, and never the same one twice in a row
+const traitText=t=>({bones:`every ${C.skeleton[0]} has 1 more life`,deep:`every ${C.crypt[0]} has 3 more life`,mound:'the enemy base has 3 more life',early:`an extra ${C.skeleton[0]} stands ready`,hoard:'the enemy gets 1 more gold every third turn'})[t];
+const traitHint=()=>`${Sim.TRAITS[G.trait]}: ${traitText(G.trait)}.`;
+function newGame(){R=null;GameUI.endClose();const last=store.get('trait');do G=Sim.newGame({difficulty:level});while(G.trait===last);store.set('trait',G.trait);fresh=false;ended=false;paint();busy=false;replayBar();keepSiege();hint(traitHint());ui();banner('Your turn');}
+// one thing to try next, taken from the lost siege
+const advice=()=>{const f=G.p[1];if(f.k.hp<=6)return `So close: ${f.k.hp} more damage would have won it.`;
+  if(!G.p[0].b.some(Boolean))return `You had no building left. A ${C.farm[0]} or ${C.smithy[0]} built early pays for itself.`;
+  if(G.v>=3&&f.b.some(Boolean))return `Break a ${C.crypt[0]}: it takes ${Sim.COLLAPSE} life from the enemy base with it.`;
+  return 'Keep a soldier with a shield on the board: the dead have to strike it first.';};
 function finish(won){ended=true;(won?SFX.win:SFX.lose)();const m=G.p[0].k,f=G.p[1].k,code=Sim.encodeReplay(G,pname);
-  GameUI.end({title:won?'Victory':T.fallen,won,text:(won?T.won:T.lost)(G.turn),tip:news.trim(),
-    rows:[['Turns',G.turn],[won?'Life left':'Damage to the enemy base',won?`${m.hp}/${m.max}`:`${f.max-f.hp}/${f.max}`],['Level '+LEVEL[G.level],'× '+Sim.WEIGHT[G.level]],['Score',Sim.score(G),'tot']],
+  GameUI.end({title:won?'Victory':T.fallen,won,text:(won?T.won:T.lost)(G.turn),tip:won?news.trim():advice(),
+    rows:[['Turns',G.turn],[won?'Life left':'Life left on the enemy base',won?`${m.hp}/${m.max}`:`${f.hp}/${f.max}`],['Level '+LEVEL[G.level],'× '+Sim.WEIGHT[G.level]],['Score',Sim.score(G),'tot']],
     code:code||null,watch:startReplay,board:el=>renderBoard(el,row&&row.id),againLabel:'Play again',again:newGame,menu:()=>GameUI.open('main')});}
 
 /* ---------- replay: the same orders at the same ticks, one after the other; the waiting in between is skipped ---------- */
@@ -214,12 +223,17 @@ function tapEnt(e){
   else hint(e.type==='k'?T.barrow:`${C[e.id][0]}${C[e.id][5]?': '+says(e.id):''}.`);}
 function ui(){const cap=H.cap;
   $('mana').innerHTML=`<b>${H.gold}</b>`+Array.from({length:Math.max(cap,H.gold)},(_,i)=>`<u class="${i<H.gold?'':'spent'}"></u>`).join('');$('mana').setAttribute('aria-label',`Gold ${H.gold} of ${cap}`);
-  $('status').textContent=`${R?'REPLAY · ':''}Turn ${H.turn} · ${LEVEL[G.level]}`;$('end').disabled=busy;
+  $('status').textContent=`${R?'REPLAY · ':''}Turn ${H.turn} · ${LEVEL[G.level]}${G.trait?' · '+Sim.TRAITS[G.trait]:''}`;giveUp();$('end').disabled=busy;
   $('buy').innerHTML=`+ Card <b>${H.buy}</b>`;$('buy').className=busy||H.gold<H.buy||H.hand.length>=Sim.HAND?'no':'';$('buy').setAttribute('aria-label',`Draw a card for ${H.buy} gold`);
   const h=$('hand'),n=H.hand.length;h.textContent='';const W=$('dock').clientWidth,vh=$('app').clientHeight,wide=$('app').clientWidth>vh&&vh<=500,ch=Math.min(wide?170:156,vh*(wide?.44:.184));
   h.style.setProperty('--ch',Math.floor(ch)+'px');h.style.setProperty('--cw',Math.floor(Math.min(ch*.667,(W-16)/Math.max(n,4)-2))+'px');
   H.hand.forEach((id,i)=>{const c=C[id],b=cardButton(id),o=i-(n-1)/2;b.className+=(c[2]>H.gold?' no':'')+(sel&&sel.card===i?' sel':'');
     b.style.setProperty('--r',o*3.2+'deg');b.style.setProperty('--y',o*o*2.4+'px');b.onclick=()=>pickCard(i);h.append(b);});}
+// a siege that looks lost can be ended: no soldier of your own against four or more foes
+let sure=false;
+function giveUp(){const b=$('giveup'),on=DEMO===null&&!R&&!busy&&!G.over&&!G.p[0].u.some(Boolean)&&G.p[1].u.filter(Boolean).length>=4;if(!on)sure=false;b.hidden=!on;
+  const r=rec(G.level);b.textContent=sure?'Tap again to give up':`Give up · ${LEVEL[G.level]}: ${r.won} of ${r.played} won`;}
+$('giveup').onclick=()=>{if(busy)return;if(!sure){sure=true;return giveUp();}sure=false;$('giveup').hidden=true;order({give:1});};
 function cardButton(id){const c=C[id],b=document.createElement('button');b.className=`card ${c[1]}`;b.setAttribute('aria-label',`${c[0]}, cost ${c[2]}. ${c[5]}`);
     b.innerHTML=`<div class="in"><div class="art" style="background-image:url(img/${T.dir}c_${id}.webp)"></div><strong>${c[0]}</strong><span>${c[5]}</span></div><i class="c">${c[2]}</i>`+(c[1]==='u'?`<i class="at">${c[3]}</i><i class="hp">${c[4]}</i>`:c[1]==='b'?`<i class="hp">${c[4]}</i>`:'');return b;}
 
@@ -229,7 +243,7 @@ let view={s:1,ox:0,oy:0,dpr:1,W:1,H:1},back,vignette;
 function resize(){const st=$('stage'),W=st.clientWidth,H=st.clientHeight,dpr=screenDpr();cv.width=W*dpr;cv.height=H*dpr;
   const top=$('app').clientWidth>W?4:56,s=Math.min(W/BW,H/1060,(H-top)/940), // both health plates stay in view, the upper one below the buttons
     oy=BH*s>H?Math.min(0,H-1140*s,Math.max(H-BH*s,H/2-616*s,top-200*s)):(H-BH*s)/2;view={s,ox:(W-BW*s)/2,oy,dpr,W,H};
-  $('hint').style.top=oy+612*s+'px';
+  $('hint').style.top=oy+612*s+'px';$('giveup').style.top=oy+672*s+'px';
   back=null;if(IMG.board){back=document.createElement('canvas');back.width=104;back.height=152;back.getContext('2d').drawImage(IMG.board,0,0,104,152);}
   vignette=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#000a');
   G&&ui();}

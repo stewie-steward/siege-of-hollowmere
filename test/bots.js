@@ -9,7 +9,7 @@ function make(S){const C=S.CARDS;
   if(x.c[0]==='s'){const t=x.id==='blessing'?best(p.u.filter(Boolean),u=>(u.id==='ram'?100:0)+(u.ready?10:0)+u.atk):x.id==='boulder'?best(G.p[1].u.filter(Boolean),u=>u.atk+u.hp):G.p[1].k;S.act(G,{play:x.i,at:t.n});}
   else S.act(G,{play:x.i,slot:(x.c[0]==='u'?p.u:p.b).indexOf(null)});}}
  function hit(G,pref){for(const a of G.p[0].u.slice()){if(!a||!a.ready||G.over||a.hp<=0)continue;S.act(G,{hit:a.n,at:best(S.targets(G,1),d=>pref(a,d,G)).n});}}
- const dmg=(a,d)=>a.kw==='siege'&&d.type!=='u'?a.atk*3:a.atk;
+ const dmg=(a,d)=>a.kw==='siege'&&d.type!=='u'?a.atk+2*C[a.id][2]:a.atk;
  const base=(a,d)=>d.type==='k'?9:d.type==='u'?5:1, foes=(a,d)=>d.type==='u'?(a.atk>=d.hp?20+d.atk:10):d.type==='k'?9:1;
  // thinks a little: finishes the base when it can, takes good trades, otherwise strikes the base; buildings early, shields when the wall is open
  const wise=(a,d,G)=>{const sum=G.p[0].u.filter(u=>u&&u.ready).reduce((s,u)=>s+dmg(u,G.p[1].k),0);if(d.type==='k')return sum>=d.hp?99:a.kw==='siege'?30:9;if(d.type==='b')return 1;
@@ -25,8 +25,10 @@ function make(S){const C=S.CARDS;
    let top=null,v=value(G)+.05;const s=JSON.stringify(G);for(const q of o){const H=JSON.parse(s);S.act(H,q);const w=value(H)+(q.play!==undefined?.8:0);if(w>v){v=w;top=q;}}
    if(top)S.act(G,top);else if(S.canBuy(G))S.act(G,{buy:1});else return;}};
  const dear=x=>x.c[1], B=(order,pref,buy=true)=>G=>{hit(G,pref);spend(G,order,buy);};
+ const small=(a,d)=>d.type==='b'?12:base(a,d);
  return{
   'does nothing':()=>{},
+  'crypts first':B(dear,small),
   'first card, base first':B(()=>1,base),
   'base first':B(dear,base),
   'soldiers first':B(dear,foes),
