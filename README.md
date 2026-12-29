@@ -41,3 +41,13 @@ The running siege is kept and can be continued after closing the page.
 
 ## For developers
 `sim.js` holds the rules without pictures (seeded, runs in node), `game.js` shows them, `index.html` connects them to the shared menu. `node test/rules.js` checks the rules, `node test/balance.js` lets simple plans play hundreds of sieges. A change of the rules raises `RULES` in `sim.js`; running sieges and replay codes of an older version are dropped.
+
+## Development
+
+This repository is a mirror: the game is developed elsewhere and published here as full source, so changes made directly here are not kept.
+
+No build step: serve the folder and open it (`python3 -m http.server`). Tests run with Node:
+
+```sh
+node test/rules.js
+```
